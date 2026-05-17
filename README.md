@@ -1,4 +1,4 @@
-# Smart Portfolio with AI Integration
+# Smart Portfolio with AI Integration 🚀
 
 A modern, terminal-inspired portfolio website built with Next.js 15, featuring an AI-powered chatbot with RAG (Retrieval-Augmented Generation) capabilities and a responsive bento grid layout.
 
