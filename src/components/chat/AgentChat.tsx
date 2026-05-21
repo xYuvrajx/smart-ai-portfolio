@@ -92,7 +92,7 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
       const deltaY = resizeRef.current.startY - e.clientY;
 
       // Every edge now expands both dimensions simultaneously for maximum flexibility
-      const newWidth = Math.min(Math.max(320, resizeRef.current.startWidth + deltaX), 800);
+      const newWidth = Math.min(Math.max(320, resizeRef.current.startWidth + deltaX), 1000);
       const newHeight = Math.min(Math.max(400, resizeRef.current.startHeight + deltaY), 800);
 
       setDimensions({ width: newWidth, height: newHeight });
@@ -163,9 +163,9 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
         className={cn(
           "flex flex-col rounded-2xl overflow-hidden relative",
           "bg-surface-elevated/90 backdrop-blur-2xl",
-          "border transition-all duration-200",
+          "border transition-all duration-500",
           isResizing 
-            ? "border-terminal-green/50 ring-4 ring-terminal-green/10 shadow-[0_0_40px_-12px_rgba(34,197,94,0.3)]" 
+            ? "border-terminal-green/50 ring-4 ring-terminal-green/10 shadow-[0_0_40px_-12px_rgba(34,197,94,0.3)] transition-none" 
             : "border-card-theme-border shadow-chat-panel",
           // Glow effect
           "ring-1 ring-terminal-green/20"

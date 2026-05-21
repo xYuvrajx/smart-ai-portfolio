@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "node -e \"const fs = require('fs'); const path = './node_modules/@vercel/analytics/tsconfig.json'; if (fs.existsSync(path)) { const c = JSON.parse(fs.readFileSync(path, 'utf8')); delete c.extends; fs.writeFileSync(path, JSON.stringify(c, null, 2)); }\""
   },
   "dependencies": {
     "@ai-sdk/google": "^1.0.0",
