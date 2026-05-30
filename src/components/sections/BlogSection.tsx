@@ -36,8 +36,6 @@ export default function BlogSection({ posts }: BlogSectionProps) {
         </div>
         <Link
           href="/blog"
-          target="_blank"
-          rel="noopener noreferrer"
           className="flex items-center gap-1 text-[10px] text-terminal-muted hover:text-terminal-green transition-colors"
         >
           View all
@@ -57,8 +55,6 @@ export default function BlogSection({ posts }: BlogSectionProps) {
           >
             <Link
               href={`/blog/${post.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className="group flex flex-col justify-between h-full p-2 rounded-xl bg-inner-card-bg border border-inner-card-border hover:border-terminal-green/30 transition-all"
             >
               <div>

@@ -49,3 +49,12 @@ next-env.d.ts
 
 # env
 /src/env
+
+#claude
+.claude
+
+# misc
+scripts
+
+# auto-blog run-tracking state (mutable, machine-local; tools/ itself is tracked)
+tools/auto-blog/.last-run.json

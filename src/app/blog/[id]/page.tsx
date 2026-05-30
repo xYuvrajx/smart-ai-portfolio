@@ -1,13 +1,11 @@
 import Image from "next/image";
+import fs from "fs";
+import path from "path";
 import MarkdownContent from "@/components/MarkdownContent";
 import TableOfContents from "@/components/TableOfContents";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import {
-  getSortedPostsData,
-  getPostData,
-  getAllPostIds,
-} from "../../../../utils/markdown";
+import { getSortedPostsData, getPostData, getAllPostIds } from "../../../../utils/markdown";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Clock, Tag, User, Terminal } from "lucide-react";
 import { personalInfo } from "@/config";
@@ -57,16 +55,23 @@ export default async function BlogPost({
 
   const relatedPosts = await getRelatedPosts(id, postData.category);
 
+  // Cover lookup: generated covers in /images/blogs (any extension — FLUX returns
+  // JPEG, Imagen returns PNG), then the original /images/<id>.png, else CSS banner.
+  const coverExts = ["png", "jpg", "jpeg", "webp"];
+  const coverImage = [
+    ...coverExts.map((ext) => ({
+      file: path.join(process.cwd(), "public", "images", "blogs", `${id}.${ext}`),
+      url: `/images/blogs/${id}.${ext}`,
+    })),
+    { file: path.join(process.cwd(), "public", "images", `${id}.png`), url: `/images/${id}.png` },
+  ].find((c) => fs.existsSync(c.file));
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="max-w-7xl mx-auto px-4 py-8 pb-20">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-terminal-muted hover:text-terminal-green transition-colors mb-6 font-mono text-sm"
-        >
-          <ArrowLeft size={16} />
-          <span>cd ~/portfolio</span>
+        {/* Back link to the blog list */}
+        <Link href="/blog" className="inline-flex items-center gap-2 text-terminal-muted hover:text-terminal-green transition-colors mb-6 font-mono text-sm" >
+          <ArrowLeft size={16} /> <span>cd ~/blogs</span>
         </Link>
 
         {/* Terminal header */}
@@ -105,16 +110,27 @@ export default async function BlogPost({
               </span>
             </div>
 
-            {/* Featured image */}
-            <div className="rounded-lg overflow-hidden border border-terminal-border mb-8">
-              <Image
-                src={`/images/${postData.id}.png`}
-                alt={postData.title}
-                width={800}
-                height={400}
-                className="object-cover w-full"
-              />
-            </div>
+            {/* Featured image (falls back to a terminal-themed banner when no cover exists) */}
+            {coverImage ? (
+              <div className="rounded-lg overflow-hidden border border-terminal-border mb-8">
+                <Image
+                  src={coverImage.url}
+                  alt={postData.title}
+                  width={800}
+                  height={400}
+                  className="object-cover w-full"
+                />
+              </div>
+            ) : (
+              <div className="relative mb-8 flex h-48 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-terminal-border bg-gradient-to-br from-terminal-green/10 via-terminal-bg-alt to-terminal-cyan/10 px-6 text-center md:h-64">
+                <span className="font-mono text-xs text-terminal-muted">
+                  <span className="text-terminal-green">~/posts</span> $ cat {id}.md
+                </span>
+                <span className="font-mono text-lg font-semibold text-terminal-text md:text-2xl">
+                  {postData.title}
+                </span>
+              </div>
+            )}
 
             {/* Table of Contents - Mobile */}
             <div className="block lg:hidden mb-8">
