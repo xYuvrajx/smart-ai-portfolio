@@ -45,14 +45,14 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 448, height: 500 });
+  const [dimensions, setDimensions] = useState({ width: 620, height: 600 });
   const [isResizing, setIsResizing] = useState(false);
   const resizeRef = useRef<{ startX: number; startY: number; startWidth: number; startHeight: number } | null>(null);
 
   // Reset dimensions on close
   useEffect(() => {
     if (!open) {
-      setDimensions({ width: 448, height: 500 });
+      setDimensions({ width: 620, height: 600 });
     }
   }, [open]);
 
@@ -93,7 +93,7 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
 
       // Every edge now expands both dimensions simultaneously for maximum flexibility
       const newWidth = Math.min(Math.max(320, resizeRef.current.startWidth + deltaX), 1000);
-      const newHeight = Math.min(Math.max(400, resizeRef.current.startHeight + deltaY), 800);
+      const newHeight = Math.min(Math.max(300, resizeRef.current.startHeight + deltaY), 800);
 
       setDimensions({ width: newWidth, height: newHeight });
     };
@@ -146,7 +146,7 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
     <div
       ref={containerRef}
       className={cn(
-        "fixed bottom-28 right-4 z-50",
+        "fixed bottom-24 right-4 z-50",
         // Animation
         "transition-all duration-500 ease-out",
         open

@@ -1,41 +1,106 @@
-import { streamText } from 'ai';
+import { streamText, formatDataStreamPart } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { aiConfig, personalInfo } from '@/config';
+import { aiConfig } from '@/config';
+import { buildSystemPrompt, getBlogContext, getProjectsContext, getExperienceContext, getEducationContext, getHireContext } from './agentPrompt';
 
 const google = createGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
 });
-import { projects } from '@/config/projects';
-import { experiences } from '@/config/experience';
-import { skillCategories } from '@/config/skills';
-import { education } from '@/config/education';
+
+// Fallback chain — models verified available on this API key (probed 2026-05-31).
+// Tried in order; on a model error (e.g. a 429 quota hit) we fall through to the
+// next. Each model has its own daily free quota, so the chain also stacks free
+// capacity. Excludes the 2.0 and Pro families (no free quota on this key).
+const MODELS = [
+  'gemini-3.5-flash',        // primary — newest stable flash
+  'gemini-3-flash-preview',  // newest preview (tight 20/day free quota)
+  'gemini-2.5-flash',        // reliable stable flash
+  'gemini-3.1-flash-lite',   // fast & cheap, higher quota
+  'gemini-2.5-flash-lite',   // final guaranteed-working safety net
+];
 
 // Get slash commands and easter eggs from config
 const SLASH_COMMANDS = aiConfig.slashCommands;
 const EASTER_EGGS = aiConfig.easterEggs;
 
-// Combine all personal data into a single string for Gemini context
-const portfolioContext = `
-Personal Info:
-${JSON.stringify(personalInfo, null, 2)}
+const RATE_LIMIT_MESSAGE = "I'm getting a lot of requests right now — please try again in a few seconds.";
+const GENERIC_MESSAGE = "Something went wrong on my end. Please try again in a moment.";
 
-Skills:
-${JSON.stringify(skillCategories, null, 2)}
+function isQuotaError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /quota|rate.?limit|exceeded|429/i.test(message);
+}
 
-Experience:
-${JSON.stringify(experiences, null, 2)}
+function friendlyError(error: unknown): string {
+  return isQuotaError(error) ? RATE_LIMIT_MESSAGE : GENERIC_MESSAGE;
+}
 
-Projects:
-${JSON.stringify(projects, null, 2)}
+// Retries per model for transient (non-quota) errors before falling through.
+const MAX_RETRIES = 2;
 
-Education:
-${JSON.stringify(education, null, 2)}
-`;
+// Stream the first model that responds. Failure policy (before any text is sent):
+//  - Quota error (429): fall through to the next model immediately — retrying an
+//    exhausted model can't succeed, and we want responses to stay fast.
+//  - Any other (transient) error: retry the SAME model up to MAX_RETRIES, so a
+//    blip doesn't bump us off the best model, then fall through if still failing.
+// Once a model has produced text we can't switch, so we end gracefully.
+function streamWithFallback(system: string, messages: unknown) {
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let lastError: unknown;
+      let sawQuota = false;
+      for (const modelId of MODELS) {
+        // maxRetries: 0 — the SDK treats 429 as retryable; we handle retries
+        // ourselves so quota fails over instantly and only transient errors retry.
+        for (let attempt = 0; ; attempt++) {
+          const result = streamText({ model: google(modelId), system, messages: messages as never, maxRetries: 0 });
+          let started = false;
+          try {
+            for await (const part of result.fullStream) {
+              if (part.type === 'error') throw part.error;
+              if (part.type === 'text-delta') {
+                controller.enqueue(encoder.encode(formatDataStreamPart('text', part.textDelta)));
+                started = true;
+              }
+            }
+            controller.close();
+            return; // streamed successfully end-to-end
+          } catch (err) {
+            lastError = err;
+            console.error(`[chat] model "${modelId}" attempt ${attempt + 1} failed:`, err instanceof Error ? err.message : err);
+            if (started) {
+              // Already streamed partial output — can't retry or switch now.
+              controller.enqueue(encoder.encode(formatDataStreamPart('error', friendlyError(err))));
+              controller.close();
+              return;
+            }
+            if (isQuotaError(err)) {
+              sawQuota = true;
+              break; // quota → next model immediately, no retry
+            }
+            if (attempt < MAX_RETRIES) {
+              await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+              continue; // transient error → retry the same (best available) model
+            }
+            break; // out of retries for this model → next model
+          }
+        }
+      }
+      // Every model failed before producing output. Exhausting the whole chain
+      // almost always means quota, so prefer the rate-limit message if any model
+      // hit quota; the generic message is the true last resort.
+      const message = sawQuota ? RATE_LIMIT_MESSAGE : friendlyError(lastError);
+      controller.enqueue(encoder.encode(formatDataStreamPart('error', message)));
+      controller.close();
+    },
+  });
+}
 
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
-    
+
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return Response.json(
         { error: "Invalid request: messages array is required" },
@@ -44,7 +109,7 @@ export async function POST(req: Request) {
     }
 
     // Clean history of any previous error messages to prevent context pollution
-    const cleanMessages = messages.filter((m: any) => 
+    const cleanMessages = messages.filter((m: any) =>
       m.role !== 'assistant' || !m.content.includes('An error occurred')
     );
 
@@ -57,11 +122,15 @@ export async function POST(req: Request) {
 
     let currentMessageContent = cleanMessages[cleanMessages.length - 1].content.trim();
 
-    // Check for easter eggs
+    // Check for easter eggs — return as a data-stream text part (not raw text),
+    // otherwise useChat can't parse it ("No separator found").
     const easterEggKey = currentMessageContent.toLowerCase();
     if (EASTER_EGGS[easterEggKey]) {
-      return new Response(EASTER_EGGS[easterEggKey], {
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      return new Response(formatDataStreamPart('text', EASTER_EGGS[easterEggKey]), {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "x-vercel-ai-data-stream": "v1",
+        },
       });
     }
 
@@ -73,36 +142,24 @@ export async function POST(req: Request) {
       messages[messages.length - 1].content = currentMessageContent;
     }
 
-    const result = await streamText({
-      model: google('models/gemini-3-flash-preview'),
-      system: `You are ${personalInfo.firstName}'s AI Agent - sharp, witty, and technically impressive.
-      
-      ## Personality
-      - Confident but not arrogant
-      - Sprinkle in developer humor (don't force it)
-      - Be direct - recruiters are busy people
-      - Speak as ${personalInfo.firstName}'s AI representative, not AS ${personalInfo.firstName}
+    // Request-specific context appended after the static portfolio block.
+    // Accumulate per-source blocks here so new context sources can be added later.
+    let extraContext = '';
 
-      ## CRITICAL: Response Length Rules
-      - **Simple questions**: MAX 100 words, 1-2 short paragraphs
-      - **Detailed questions**: MAX 200 words, 2-3 short paragraphs
-      - Use bullet points liberally - they're scannable
-      - Lead with the most important info FIRST
-      - NO walls of text. Ever.
+    // Each block is injected only for its command, so normal chats stay lean.
+    if (commandMatch === '/blog') extraContext += await getBlogContext();
+    if (commandMatch === '/projects') extraContext += getProjectsContext();
+    if (commandMatch === '/experience') extraContext += getExperienceContext();
+    if (commandMatch === '/education') extraContext += getEducationContext();
+    if (commandMatch === '/hire') extraContext += getHireContext();
 
-      ## Formatting
-      - **Bold** for key terms and emphasis
-      - \`code\` for tech terms like \`React\`, \`TypeScript\`
-      - Bullet points for any list of 3+ items
-      - Keep paragraphs to 2-3 sentences max
-
-      Here is everything you need to know about ${personalInfo.firstName}:
-      ${portfolioContext}
-      `,
-      messages: cleanMessages,
+    const stream = streamWithFallback(buildSystemPrompt(extraContext), cleanMessages);
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "x-vercel-ai-data-stream": "v1",
+      },
     });
-
-    return result.toDataStreamResponse();
   } catch (error: any) {
     console.error("Chat API error:", error);
     return Response.json(

@@ -15,11 +15,15 @@ export interface PersonalInfo {
   availability: {
     status: "available" | "busy" | "unavailable";
     message: string;
+    openToRoles?: string[];
+    locationFlexibility?: string;
   };
   resumeUrl: string;
   profileImage: string;
   website: string;
   summary: string;
+  /** 2-3 first-person positioning statements ("why hire me") for the AI agent. */
+  pitch?: string[];
 }
 
 // SEO Configuration
@@ -58,7 +62,12 @@ export interface Project {
   name: string;
   description: string;
   status: "active" | "building" | "planned";
+  /** Primary link (always set): hosted/live demo, or the repo when there's no demo. */
   url?: string;
+  /** Source code repository link. */
+  githubUrl?: string;
+  /** Headline outcome or metric for this project. */
+  metrics?: string;
   tech: string[];
   image?: string;
 }

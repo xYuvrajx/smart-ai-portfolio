@@ -64,16 +64,18 @@ const easterEggs: Record<string, string> = {
 \`\`\`bash
 $ sudo hire yuvraj
 [sudo] verifying recruiter credentials... ✓
-[████████████████████████████] 100%
+[███████████████████████████] 100%
 
 ✅ HIRE REQUEST APPROVED
-
-Ready to build something awesome together!
-
-📧 ${personalInfo.email}
-💼 ${linkedinLink?.url.replace("https://", "")}
-🐙 ${githubLink?.url.replace("https://", "")}
 \`\`\`
+
+Ready to build something awesome together! Reach out directly:
+
+[📧 Email](mailto:${personalInfo.email})
+
+[💼 LinkedIn](${linkedinLink?.url})
+
+[🐙 GitHub](${githubLink?.url})
 
 *Pro tip: He comes with free AI integration skills!*
 `,

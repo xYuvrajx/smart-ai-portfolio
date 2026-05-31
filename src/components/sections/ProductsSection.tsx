@@ -30,7 +30,7 @@ export default function ProductsSection() {
           className="flex-shrink-0 md:flex-shrink md:flex-1 md:min-w-0 h-[280px] sm:h-[320px] md:h-full"
         >
           <Link
-            href={project.url || "#"}
+            href={project.url || project.githubUrl || "#"}
             target="_blank"
             rel="noopener noreferrer"
             className="group block h-full rounded-2xl border border-card-theme-border bg-products-bg overflow-hidden hover:border-terminal-green/30 transition-all duration-500 relative"

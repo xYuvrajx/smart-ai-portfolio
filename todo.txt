@@ -1,2 +1,2 @@
-=> Fix Blogs page clicking on tags search
 => Chatbot Prompt Improvement
+=> Blog design

@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { getSortedPostsData } from "../../utils/markdown";
+import { getSortedPostsData } from "@/utils/markdown";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://medevsmaker.vercel.app";

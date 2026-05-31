@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Calendar, Clock, FileText } from "lucide-react";
-import type { PostData } from "../../../utils/markdown";
+import type { PostData } from "@/utils/markdown";
 
 interface BlogListProps {
   posts: PostData[];

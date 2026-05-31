@@ -5,7 +5,7 @@ import MarkdownContent from "@/components/MarkdownContent";
 import TableOfContents from "@/components/TableOfContents";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { getSortedPostsData, getPostData, getAllPostIds } from "../../../../utils/markdown";
+import { getSortedPostsData, getPostData, getAllPostIds } from "@/utils/markdown";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Clock, Tag, User, Terminal } from "lucide-react";
 import { personalInfo } from "@/config";

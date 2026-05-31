@@ -5,7 +5,7 @@ import AgenticSection from "@/components/sections/AgenticSection";
 import BlogSection from "@/components/sections/BlogSection";
 import ExperienceSection from "@/components/sections/ExperienceSection";
 import CTASection from "@/components/sections/CTASection";
-import { getSortedPostsData } from "../../utils/markdown";
+import { getSortedPostsData } from "@/utils/markdown";
 
 export default async function HomePage() {
   const posts = await getSortedPostsData();

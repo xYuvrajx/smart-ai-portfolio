@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Bot, User } from "lucide-react";
+import { Bot, User, Github } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 
@@ -36,15 +36,26 @@ export default function AgentMessage({ role, content }: AgentMessageProps) {
       >
         <ReactMarkdown
           components={{
-            a: ({ node, ...props }) => (
-              <Link
-                {...props}
-                href={props.href ?? ""}
-                className="text-terminal-cyan hover:underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            ),
+            a: ({ node, href, children, ...props }) => {
+              // All chat links open in a new tab so the conversation stays open.
+              // Links labeled exactly "GitHub" get the GitHub icon prepended.
+              const linkText = typeof children === "string"
+                ? children
+                : Array.isArray(children) ? children.join("") : "";
+              const isGithub = !!href?.includes("github.com") && linkText.trim().toLowerCase() === "github";
+              return (
+                <Link
+                  {...props}
+                  href={href ?? ""}
+                  className="inline-flex items-center gap-1 align-baseline text-terminal-green font-medium hover:text-terminal-cyan hover:underline transition-colors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {isGithub && <Github size={13} className="inline" />}
+                  {children}
+                </Link>
+              );
+            },
             p: ({ node, ...props }) => (
               <p {...props} className="mb-2 last:mb-0 leading-relaxed" />
             ),

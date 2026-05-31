@@ -1,4 +1,4 @@
-import { getSortedPostsData } from "../../../utils/markdown";
+import { getSortedPostsData } from "@/utils/markdown";
 import { Metadata } from "next";
 import BlogList from "../../components/blog/BlogList";
 
