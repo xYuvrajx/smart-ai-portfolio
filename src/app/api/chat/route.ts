@@ -65,10 +65,11 @@ function streamWithFallback(system: string, messages: unknown) {
               }
             }
             controller.close();
+            console.log(`✅ [chat] model "${modelId}" streamed successfully \n`)
             return; // streamed successfully end-to-end
           } catch (err) {
             lastError = err;
-            console.error(`[chat] model "${modelId}" attempt ${attempt + 1} failed:`, err instanceof Error ? err.message : err);
+            console.error(`❌ [chat] model "${modelId}" attempt ${attempt + 1} failed:`, err instanceof Error ? err.message : err);
             if (started) {
               // Already streamed partial output — can't retry or switch now.
               controller.enqueue(encoder.encode(formatDataStreamPart('error', friendlyError(err))));
@@ -161,7 +162,7 @@ export async function POST(req: Request) {
       },
     });
   } catch (error: any) {
-    console.error("Chat API error:", error);
+    console.error("❌ Chat API error:", error);
     return Response.json(
       {
         error: "Chat processing failed",

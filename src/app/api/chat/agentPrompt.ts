@@ -64,7 +64,7 @@ export async function getBlogContext(): Promise<string> {
         .map((p) => `- [${p.title}](/blog/${p.id}) — ${p.description}`)
         .join('\n      ')}`;
   } catch (err) {
-    console.error('Failed to load blog posts for /blog command:', err);
+    console.error('❌ [chat] Failed to load blog posts for /blog command:', err);
     return '';
   }
 }

@@ -52,6 +52,10 @@ const CF_TOKEN = (ENV.CLOUDFLARE_API_TOKEN || "").trim();
 // 10K/day free plan. All overridable via env (e.g. BLOG_IMG_WIDTH=1600) to spend
 // more budget on a sharper image — bump resolution, never guidance.
 const CF_MODEL = "@cf/black-forest-labs/flux-2-dev";
+// Fallback model used only when flux-2-dev fails (e.g. Cloudflare outage). flux-1-schnell
+// is a fast distilled model: JSON body, steps capped at 8, no negative_prompt/guidance.
+// Lower fidelity, but it honors 16:9 width/height and stays on-brand.
+const SCHNELL_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const IMG_WIDTH = Number(process.env.BLOG_IMG_WIDTH) || 1280;
 const IMG_HEIGHT = Number(process.env.BLOG_IMG_HEIGHT) || 720;
 const IMG_STEPS = Number(process.env.BLOG_IMG_STEPS) || 50;
@@ -108,12 +112,47 @@ function requestMultipart(urlStr, fields, timeoutMs = 180000) {
   });
 }
 
+// JSON POST helper (flux-1-schnell takes a JSON body, not multipart).
+function requestJson(urlStr, body, timeoutMs = 180000) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(urlStr);
+    const payload = Buffer.from(JSON.stringify(body), "utf8");
+    const req = https.request(
+      {
+        method: "POST",
+        hostname: url.hostname,
+        path: url.pathname + url.search,
+        headers: {
+          Authorization: `Bearer ${CF_TOKEN}`,
+          "Content-Type": "application/json",
+          "Content-Length": payload.length,
+        },
+        timeout: timeoutMs,
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (d) => chunks.push(d));
+        res.on("end", () =>
+          resolve({ status: res.statusCode, ct: res.headers["content-type"] || "", buf: Buffer.concat(chunks) }),
+        );
+      },
+    );
+    req.on("error", reject);
+    req.on("timeout", () => req.destroy(new Error("request timeout")));
+    req.write(payload);
+    req.end();
+  });
+}
+
 // ---- prompt building -------------------------------------------------------
 const STYLE =
   ", modern editorial tech illustration, dark charcoal background, neon emerald-green and cyan accent lighting, subtle grid and circuit motifs, cinematic depth and glow, highly detailed, widescreen 16:9 composition. IMPORTANT: contains absolutely no text, no words, no letters, no numbers, no captions, no labels, no UI text, no logos, no watermark, no signage of any kind — purely abstract glowing shapes and light";
 
 // Hand-tuned prompts win over auto-derivation when present.
 const PROMPT_OVERRIDES = {
+  "the-agentic-browser-shipped-before-its-seatbelt":
+    "A luminous abstract browser window frame at the center with glowing data streams flowing autonomously through it like an agent in motion, a translucent shield and padlock of light fractured and breaking apart at one edge to signal a security gap, an unbuckled glowing seatbelt-like strap of light trailing loose across the frame, visual tension between smooth automation and exposed risk" +
+    STYLE,
   "rise-of-ai-agents":
     "A glowing humanoid AI assistant formed from light and flowing data, working autonomously at a futuristic command terminal surrounded by floating holographic panels, with interconnected luminous nodes representing many autonomous agents collaborating" +
     STYLE,
@@ -214,10 +253,24 @@ async function genCloudflare(prompt) {
   return extractImage(r);
 }
 
+async function genCloudflareSchnell(prompt) {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${SCHNELL_MODEL}`;
+  // schnell caps steps at 8 and ignores guidance/negative_prompt; it does honor 16:9 w/h.
+  const r = await requestJson(url, {
+    prompt,
+    width: IMG_WIDTH,
+    height: IMG_HEIGHT,
+    steps: Math.min(8, IMG_STEPS),
+  });
+  if (r.status !== 200) throw new Error(`HTTP ${r.status}: ${r.buf.toString("utf8").slice(0, 200)}`);
+  return extractImage(r);
+}
+
 function buildProviders() {
   const list = [];
   if (CF_ACCOUNT && CF_TOKEN) {
     list.push({ label: `cloudflare:${CF_MODEL.split("/").pop()}`, gen: (p) => genCloudflare(p) });
+    list.push({ label: `cloudflare:${SCHNELL_MODEL.split("/").pop()}`, gen: (p) => genCloudflareSchnell(p) });
   } else {
     console.log("• Cloudflare not configured (set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN in .env.local) — will use local fallback.");
   }
@@ -295,6 +348,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("FATAL:", e);
+  console.error("❌ FATAL:", e);
   process.exit(1);
 });

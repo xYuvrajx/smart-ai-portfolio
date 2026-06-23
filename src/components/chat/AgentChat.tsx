@@ -28,12 +28,12 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
     api: "/api/chat",
     onResponse: (response) => {
       if (!response.ok) {
-        console.error("Response error:", response.statusText);
+        console.error("❌ Response error:", response.statusText);
         throw new Error(`HTTP error! status: ${response.status}`);
       }
     },
     onError: (error) => {
-      console.error("Chat error:", error);
+      console.error("❌ Chat error:", error);
       const errorMessage: Message = {
         id: Date.now().toString(),
         role: "assistant",
@@ -128,7 +128,7 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
     try {
       await originalHandleSubmit(e);
     } catch (err: any) {
-      console.error("Failed to send message:", err);
+      console.error("❌ Failed to send message:", err);
     }
   };
 

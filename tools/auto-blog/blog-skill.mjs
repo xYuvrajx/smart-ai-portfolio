@@ -76,7 +76,7 @@ function parseDate(raw) {
 // Move a draft into a new posts/<date>/ folder → it goes live.
 function cmdPublish(draftPath) {
   if (!draftPath || !fs.existsSync(draftPath)) {
-    console.error(`ERROR: draft not found: ${draftPath}`);
+    console.error(`❌ ERROR: draft not found: ${draftPath}`);
     process.exit(1);
   }
   const raw = fs.readFileSync(draftPath, "utf8");
@@ -93,7 +93,7 @@ function cmdPublish(draftPath) {
 // Move a draft into content/un-published/ → archived, never shown.
 function cmdReject(draftPath) {
   if (!draftPath || !fs.existsSync(draftPath)) {
-    console.error(`ERROR: draft not found: ${draftPath}`);
+    console.error(`❌ ERROR: draft not found: ${draftPath}`);
     process.exit(1);
   }
   const raw = fs.readFileSync(draftPath, "utf8");
@@ -111,6 +111,6 @@ else if (cmd === "mark-run") cmdMarkRun();
 else if (cmd === "publish") cmdPublish(arg);
 else if (cmd === "reject") cmdReject(arg);
 else {
-  console.error("usage: blog-skill.mjs <status|mark-run|publish <draftPath>|reject <draftPath>>");
+  console.error("❌ usage: blog-skill.mjs <status|mark-run|publish <draftPath>|reject <draftPath>>");
   process.exit(1);
 }

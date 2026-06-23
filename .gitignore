@@ -58,3 +58,6 @@ scripts
 
 # auto-blog run-tracking state (mutable, machine-local; tools/ itself is tracked)
 tools/auto-blog/.last-run.json
+
+#mise
+mise.toml
