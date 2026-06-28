@@ -3,7 +3,7 @@ import { personalInfo } from "./personal";
 
 export const seoConfig: SEOConfig = {
   siteName: `${personalInfo.fullName} Portfolio`,
-  siteUrl: "https://medevsmaker.vercel.app",
+  siteUrl: "https://yuvraj-chaudhari.vercel.app",
   description:
     "Full Stack Developer & AI Engineer specializing in React, Next.js, TypeScript, and AI-powered applications. Building intelligent software with modern web technologies.",
   keywords: [
@@ -43,6 +43,6 @@ export const seoConfig: SEOConfig = {
     description:
       "Full Stack Developer & AI Engineer building intelligent software with modern web technologies.",
     images: ["/og-image.png"],
-    creator: "@medevs",
+    creator: "@yuvraj_4903",
   },
 };

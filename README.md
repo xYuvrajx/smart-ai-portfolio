@@ -1,15 +1,18 @@
 # Smart Portfolio with AI Integration 🚀
 
-A modern, terminal-inspired portfolio website built with Next.js 15, featuring an AI-powered chatbot with RAG (Retrieval-Augmented Generation) capabilities and a responsive bento grid layout.
+> **Live:** [yuvraj-chaudhari.vercel.app](https://yuvraj-chaudhari.vercel.app)
+
+A modern, terminal-inspired portfolio website built with Next.js 15, featuring an AI-powered chatbot and a responsive, animated layout. The chatbot runs on Google Gemini through the Vercel AI SDK, with a multi-model fallback chain for resilience and slash commands for guided exploration.
 
 ## Key Features
 
-- **AI-powered Chatbot**: Interactive portfolio exploration using LangChain and OpenAI, with vector search capabilities through Supabase pgvector for context-aware responses
-- **Bento Grid Layout**: Modern, responsive grid design that adapts seamlessly between desktop and mobile views
-- **Terminal Aesthetic**: Developer-focused design with terminal-inspired UI elements, typing animations, and command-style interactions
-- **Global Theming**: Centralized CSS variable system with full dark/light mode support across all components
-- **Blog System**: Markdown-based blog with reading time estimation, syntax highlighting, and table of contents
-- **Configurable Content**: All portfolio data (projects, skills, experience, education) managed through TypeScript config files
+- **AI-powered Chatbot**: Streaming, terminal-style assistant that answers questions about Yuvraj's work. Powered by Google Gemini via the Vercel AI SDK, with config-driven context injection (no external vector DB required).
+- **Model Fallback Chain**: The chat API tries a chain of Gemini models in order and fails over on quota/transient errors, stacking each model's free daily quota for reliability.
+- **Slash Commands & Easter Eggs**: Type commands like `/projects`, `/experience`, `/skills`, `/education`, `/blog`, or `/hire` to inject focused context, plus hidden easter eggs.
+- **Terminal Aesthetic**: Developer-focused design with terminal-inspired UI, typing animations, and command-style interactions.
+- **Global Theming**: Centralized CSS variable system with full dark/light mode support across all components.
+- **Blog System**: Markdown-based blog with reading-time estimation, syntax highlighting, and a table of contents. Posts live in dated folders under `src/content/posts/`.
+- **Configurable Content**: All portfolio data (personal info, projects, skills, experience, education, social links) is managed through TypeScript config files in `src/config/`.
 
 ## Tech Stack
 
@@ -17,11 +20,11 @@ A modern, terminal-inspired portfolio website built with Next.js 15, featuring a
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS with CSS variables for theming
 - **Animations**: Framer Motion
-- **Database**: Supabase with pgvector for vector embeddings
 - **AI/ML**:
-  - LangChain for RAG-based chat functionality
-  - OpenAI for embeddings and completions
-  - Vercel AI SDK for streaming responses
+  - Vercel AI SDK (`ai`) for streaming chat
+  - `@ai-sdk/google` for Google Gemini models
+  - `@ai-sdk/react` (`useChat`) on the client
+  - Cloudflare Workers AI for blog cover-image generation (optional, used by tooling)
 - **UI Components**:
   - Radix UI primitives (Dialog, Label, Slot)
   - Lucide React icons
@@ -30,32 +33,34 @@ A modern, terminal-inspired portfolio website built with Next.js 15, featuring a
   - React Markdown with GFM support
   - Gray Matter for frontmatter parsing
   - React Syntax Highlighter for code blocks
+  - `reading-time` for read-time estimates
+- **Analytics**: Vercel Analytics
 
 ## Portfolio Sections
 
-1. **Hero**: Personal introduction with animated role typing, availability status, and social links
+1. **Hero**: Personal introduction with animated role typing, availability status, and CTA buttons
 2. **Products/Projects**: Showcase of featured projects with images, tech stack, and status badges
-3. **Skills**: Categorized skill display with progress indicators (Frontend, Backend, Database, AI/ML)
-4. **AI Capabilities**: Highlights of AI/ML expertise and interests
+3. **Skills**: Categorized skill display (Frontend, Backend, Database, AI/ML)
+4. **Agentic / AI Capabilities**: Highlights of AI/ML expertise and interests
 5. **Experience**: Professional timeline with role details and technologies
 6. **Blog**: Latest blog posts with category filtering
-7. **CTA**: Contact section with email and LinkedIn links
+7. **CTA**: Contact section with email and social links
 8. **AI Chat Widget**: Floating chatbot for interactive portfolio exploration
 
 ## Prerequisites
 
-- Node.js 18.17 or later
+- Node.js 18.18 or later (required by Next.js 15.5)
 - npm or yarn package manager
 - Git
-- [Supabase](https://supabase.com) account (free tier works)
-- [OpenAI](https://platform.openai.com) API key
+- [Google AI Studio](https://aistudio.google.com/app/apikey) API key (for the chatbot)
+- _(Optional)_ Cloudflare account with Workers AI access — only needed for generating blog cover images
 
 ## Quick Start
 
 1. **Clone the Repository**
    ```bash
-   git clone https://github.com/medevs/smart-portfolio.git
-   cd smart-portfolio
+   git clone https://github.com/xYuvrajx/smart-ai-portfolio.git
+   cd smart-ai-portfolio
    ```
 
 2. **Install Dependencies**
@@ -64,49 +69,19 @@ A modern, terminal-inspired portfolio website built with Next.js 15, featuring a
    ```
 
 3. **Set Up Environment Variables**
-   ```bash
-   cp .env.example .env.local
-   ```
 
-   Then edit `.env.local` with your credentials:
-
-   | Variable | Description | Where to Get |
-   |----------|-------------|--------------|
-   | `SUPABASE_URL` | Your Supabase project URL | [Supabase Dashboard](https://supabase.com/dashboard) → Settings → API |
-   | `SUPABASE_ANON_KEY` | Public anonymous key | [Supabase Dashboard](https://supabase.com/dashboard) → Settings → API |
-   | `OPENAI_API_KEY` | OpenAI API key | [OpenAI Platform](https://platform.openai.com/api-keys) |
-
-4. **Set Up Supabase Database**
-
-   **Option A: Using Supabase Dashboard (Recommended for beginners)**
-
-   1. Create a new project at [supabase.com](https://supabase.com)
-   2. Go to the SQL Editor in your project dashboard
-   3. Run each migration file in order from `supabase/migrations/`:
-      - `20240101000000_enable_pgvector.sql`
-      - `20240101000001_create_documents_table.sql`
-      - `20240101000002_create_match_function.sql`
-
-   **Option B: Using Supabase CLI**
+   Create a `.env.local` file in the project root:
 
    ```bash
-   # Install Supabase CLI if you haven't
-   npm install -g supabase
+   # Required — Google Gemini powers the chatbot
+   GOOGLE_GENERATIVE_AI_API_KEY=your-google-ai-key
 
-   # Link to your remote project
-   supabase link --project-ref your-project-ref
-
-   # Push migrations
-   supabase db push
+   # Optional — only for blog cover-image generation via Cloudflare Workers AI
+   CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+   CLOUDFLARE_API_TOKEN=your-cloudflare-api-token
    ```
 
-5. **Generate Embeddings**
-   ```bash
-   npm run generate
-   ```
-   This populates the database with document embeddings for the AI chat.
-
-6. **Start Development Server**
+4. **Start Development Server**
    ```bash
    npm run dev
    ```
@@ -114,7 +89,7 @@ A modern, terminal-inspired portfolio website built with Next.js 15, featuring a
 
 ## Configuration
 
-All portfolio content is managed through TypeScript config files in `src/config/`:
+All portfolio content is managed through TypeScript config files in `src/config/` (re-exported from `src/config/index.ts`):
 
 - `personal.ts` - Name, email, location, availability status
 - `projects.ts` - Featured projects with descriptions and tech stack
@@ -122,26 +97,33 @@ All portfolio content is managed through TypeScript config files in `src/config/
 - `education.ts` - Educational background
 - `skills.ts` - Skill categories and proficiency levels
 - `social.ts` - Social media links
-- `ai.ts` - AI capabilities display
+- `ai.ts` - AI capabilities display, slash commands, and easter eggs
+- `content.ts` - Hero and section copy
+- `about.ts` - About / bio content
 - `seo.ts` - SEO metadata
+- `types.ts` - Shared config types
 
-## Database Schema
+## How the Chatbot Works
 
-The project uses Supabase with pgvector for AI-powered semantic search:
+The chat endpoint lives at `src/app/api/chat/route.ts`:
 
-- **`documents` table**: Stores content chunks with vector embeddings
-- **`match_documents` function**: Performs cosine similarity search for RAG
+- The system prompt is built in `src/app/api/chat/agentPrompt.ts` from the config files.
+- A slash command (e.g. `/projects`, `/blog`) injects an additional, focused context block so normal chats stay lightweight.
+- Requests stream through a fallback chain of Gemini models — on a quota (429) error it fails over to the next model immediately; on a transient error it retries the same model before moving on.
 
-Migration files are located in `supabase/migrations/` for version control.
+No external vector database, embeddings, or migration step is required.
+
+## Blog
+
+Blog posts are Markdown files stored in dated folders under `src/content/posts/` (with a `drafts/` subfolder for work in progress). Frontmatter is parsed with Gray Matter, and pages are rendered at `/blog` and `/blog/[id]`.
 
 ## Environment Variables Reference
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SUPABASE_URL` | Yes | Your Supabase project URL |
-| `SUPABASE_ANON_KEY` | Yes | Supabase anonymous (public) key |
-| `OPENAI_API_KEY` | Yes | OpenAI API key for embeddings & chat |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | Only for local CLI migrations |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Yes | Google Gemini API key powering the chatbot |
+| `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare account ID for blog cover-image generation |
+| `CLOUDFLARE_API_TOKEN` | No | Cloudflare Workers AI token for blog cover-image generation |
 
 > **Note**: These are server-side variables. Do NOT prefix with `NEXT_PUBLIC_` as they contain sensitive keys.
 
@@ -154,27 +136,32 @@ npm run start
 
 ## Available Scripts
 
-- `npm run dev` - Start development server
-- `npm run build` - Generate embeddings and build for production
-- `npm run generate` - Generate vector embeddings for RAG
-- `npm run start` - Start production server
+- `npm run dev` - Start the development server
+- `npm run build` - Build for production
+- `npm run start` - Start the production server
 - `npm run lint` - Run ESLint
 
 ## Project Structure
 
 ```
 src/
-├── app/                    # Next.js App Router pages
-│   ├── api/chat/          # AI chat API endpoint
-│   ├── blog/              # Blog pages
-│   └── page.tsx           # Home page with bento grid
+├── app/                       # Next.js App Router
+│   ├── api/chat/              # Gemini chat API (route.ts + agentPrompt.ts)
+│   ├── blog/                  # Blog list + [id] post pages
+│   ├── layout.tsx             # Root layout
+│   ├── page.tsx               # Home page
+│   ├── robots.ts / sitemap.ts # SEO routes
+│   └── globals.css            # Global styles & CSS variables
 ├── components/
-│   ├── chat/              # AI chatbot components
-│   ├── sections/          # Page sections (Hero, Skills, etc.)
-│   ├── terminal/          # Terminal-style UI components
-│   └── ui/                # Reusable UI primitives
-├── config/                # Portfolio configuration files
-└── lib/                   # Utility functions
+│   ├── chat/                  # AI chatbot UI (AgentChat, AgentInput, …)
+│   ├── sections/              # Page sections (Hero, Skills, Experience, …)
+│   ├── terminal/              # Terminal-style UI components
+│   ├── blog/                  # Blog list components
+│   └── ui/                    # Reusable UI primitives
+├── config/                    # Portfolio configuration files
+├── content/posts/             # Markdown blog posts (dated folders)
+├── lib/                       # Utility helpers
+└── utils/                     # Markdown helpers
 ```
 
 ## License
