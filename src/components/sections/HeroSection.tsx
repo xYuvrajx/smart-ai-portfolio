@@ -91,7 +91,7 @@ export default function HeroSection() {
       </motion.div>
 
       {/* Main content - flex-1 to take available space, with auto overflow */}
-      <div className="relative z-10 flex-1 min-h-0 flex flex-col gap-0.5 md:gap-1 lg:gap-1.5 pr-12 sm:pr-14 md:pr-16 lg:pr-20 xl:pr-24">
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto scrollbar-hide flex flex-col gap-0.5 md:gap-1 lg:gap-1.5 pr-12 sm:pr-14 md:pr-16 lg:pr-20 xl:pr-24">
         {/* Availability Badge */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}

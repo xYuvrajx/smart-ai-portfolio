@@ -27,7 +27,7 @@ export default function SkillsSection() {
       </motion.div>
 
       {/* All Categories Grid */}
-      <div className="flex-1 grid grid-cols-2 gap-x-2 gap-y-0.5 min-h-0 overflow-y-auto scrollbar-hide">
+      <div className="flex-1 grid grid-cols-2 content-start gap-x-2 gap-y-3 min-h-0 overflow-y-auto scrollbar-hide">
         {skillCategories.map((category, catIndex) => {
           const Icon = iconMap[category.icon] || Code2;
           return (

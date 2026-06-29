@@ -24,7 +24,7 @@ export const projects: Project[] = [
     name: "IRCTC Clone",
     description: "Prototyped a comprehensive web application for managing train schedules and complex booking workflows.",
     status: "active",
-    url: "https://github.com/Yuvraj049/IRCTC-Clone",
+    url: "https://travel-booking-c3dc1.web.app/",
     githubUrl: "https://github.com/Yuvraj049/IRCTC-Clone",
     metrics: "Demonstrated scalable state management across complex multi-step booking flows.",
     tech: ["ReactJS", "Firebase", "Tailwind CSS"],
