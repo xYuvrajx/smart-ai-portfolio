@@ -20,7 +20,7 @@ export const personalInfo: PersonalInfo = {
     ],
     locationFlexibility: "Open to work in India or globally",
   },
-  resumeUrl: "https://drive.google.com/file/d/1nRJpJM9WObagIH6sGXjWP7LS7g7Wx-mi/view?usp=sharing",
+  resumeUrl: "https://drive.google.com/file/d/1nRJpJM9WObagIH6sGXjWP7LS7g7Wx-mi/view",
   profileImage: "/images/me/profile.png",
   website: "https://chaudhari-yuvraj.web.app/",
   summary:

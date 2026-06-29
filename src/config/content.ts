@@ -12,9 +12,9 @@ export const heroContent: HeroContent = {
   description: `Building intelligent software with modern web technologies. Specializing in React, Next.js, and AI/ML integration.`,
   ctaButtons: {
     primary: {
-      text: "Download CV",
+      text: "View Resume",
       href: personalInfo.resumeUrl,
-      icon: "Download",
+      icon: "FileText",
     },
   },
 };
