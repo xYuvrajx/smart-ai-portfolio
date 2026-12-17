@@ -158,6 +158,10 @@ export type ChainResult = ChainOutcome & { steps: ChainStep[]; totalMs: number }
 /** Milliseconds as seconds, e.g. 1423 -> "1.4s". */
 export const sec = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
+/** Minutes as a readable wait: 45 -> "45 min", 60 -> "1h", 958 -> "15h 58m". */
+export const waitText = (min: number) =>
+  min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`;
+
 /** One short line per model for the debug trace, e.g. "gemini-4-hydrogen: 429 daily-quota after 0.3s". */
 export function describeStep(s: ChainStep): string {
   switch (s.result) {
@@ -165,7 +169,7 @@ export function describeStep(s: ChainStep): string {
       // This model's own times, from when it was started.
       return `${s.model}: answered, first word ${sec((s.firstWordMs ?? 0) - (s.startMs ?? 0))}, done ${sec(s.tookMs ?? 0)}`;
     case 'skipped-cooling-down':
-      return `${s.model}: skipped (${s.coolingDown?.reason}, ${s.coolingDown?.minLeft} min left)`;
+      return `${s.model}: skipped (${s.coolingDown?.reason}, ${waitText(s.coolingDown?.minLeft ?? 0)} left)`;
     case 'skipped-no-time-left':
       return `${s.model}: skipped (no time left)`;
     case 'slow':
