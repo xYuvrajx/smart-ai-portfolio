@@ -124,9 +124,58 @@ export function classifyError(error: unknown): { kind: FailureKind; retryAfterMs
 /** Streams one model's text. Yields text pieces; throws on any error. */
 export type Attempt = (model: ChainModel, signal: AbortSignal) => AsyncIterable<string>;
 
-export type ChainResult =
-  | { ok: true; modelId: string }
+/** One model's part in a request, for the debug trace sent with each reply. */
+export interface ChainStep {
+  model: string;
+  /** answered, the kind of failure, or why the model was skipped. */
+  result: 'answered' | 'broke-mid-answer' | FailureKind | 'skipped-cooling-down' | 'skipped-no-time-left';
+  /** ms since the request started when this model was tried. */
+  startMs?: number;
+  /** How long this model was given to send its first word. */
+  waitMs?: number;
+  /** ms since the request started when this model's first word arrived. */
+  firstWordMs?: number;
+  /** How long this model took, until its reply ended or it failed. */
+  tookMs?: number;
+  /** Answered: how many characters it sent. */
+  chars?: number;
+  /** HTTP status of the failure, when there was one. */
+  status?: number;
+  /** Shortened error message (never the full response body). */
+  error?: string;
+  /** After a failure: how long the model is now skipped on later messages. */
+  skippedForMin?: number;
+  /** Skipped: the earlier failure, and how long is left. */
+  coolingDown?: { reason: FailureKind; minLeft: number };
+}
+
+type ChainOutcome =
+  | { ok: true; modelId: string; firstWordMs: number }
   | { ok: false; error: unknown; midStream: boolean; sawQuota: boolean };
+
+export type ChainResult = ChainOutcome & { steps: ChainStep[]; totalMs: number };
+
+/** Milliseconds as seconds, e.g. 1423 -> "1.4s". */
+export const sec = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
+
+/** One short line per model for the debug trace, e.g. "gemini-4-hydrogen: 429 daily-quota after 0.3s". */
+export function describeStep(s: ChainStep): string {
+  switch (s.result) {
+    case 'answered':
+      // This model's own times, from when it was started.
+      return `${s.model}: answered, first word ${sec((s.firstWordMs ?? 0) - (s.startMs ?? 0))}, done ${sec(s.tookMs ?? 0)}`;
+    case 'skipped-cooling-down':
+      return `${s.model}: skipped (${s.coolingDown?.reason}, ${s.coolingDown?.minLeft} min left)`;
+    case 'skipped-no-time-left':
+      return `${s.model}: skipped (no time left)`;
+    case 'slow':
+      return `${s.model}: no text in ${sec(s.waitMs ?? 0)}`;
+    default:
+      return `${s.model}: ${s.status ? `${s.status} ` : ''}${s.result} after ${sec(s.tookMs ?? 0)}`;
+  }
+}
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 160);
 
 export async function runChain(opts: {
   attempt: Attempt;
@@ -136,11 +185,18 @@ export async function runChain(opts: {
   limits?: ChainLimits;
   now?: () => number;
   log?: (line: string) => void;
-  /** Called once, right after the first text goes out: which model is answering. */
-  onAnswering?: (info: { modelId: string; firstWordMs: number }) => void;
 }): Promise<ChainResult> {
-  const { attempt, emit, cooldowns, models = MODELS, limits = LIMITS, now = Date.now, log = () => {}, onAnswering } = opts;
+  const { attempt, emit, cooldowns, models = MODELS, limits = LIMITS, now = Date.now, log = () => {} } = opts;
   const start = now();
+  const steps: ChainStep[] = [];
+  // Steps are listed in priority order, so the trace reads like the chain.
+  const order = (id: string) => models.findIndex((m) => m.id === id);
+  const done = (r: ChainOutcome): ChainResult => ({
+    ...r,
+    steps: [...steps].sort((a, b) => order(a.model) - order(b.model)),
+    totalMs: now() - start,
+  });
+
   // Models not cooling down, in priority order.
   let queue = models.filter((m) => (cooldowns.get(m.id)?.until ?? 0) <= start);
   const skipped = models.filter((m) => !queue.includes(m));
@@ -155,10 +211,16 @@ export async function runChain(opts: {
     // Everything is cooling down. Retry the models skipped for short-lived
     // problems, but never the ones out of daily quota: they can't answer yet.
     queue = models.filter((m) => cooldowns.get(m.id)?.kind !== 'daily-quota');
-    if (queue.length === 0) {
-      log('❌ [chat] every model is out of daily quota until the reset');
-      return { ok: false, error: new Error('every model is out of daily quota'), midStream: false, sawQuota: true };
-    }
+  }
+  // Record the models that won't be tried because of an earlier failure.
+  for (const m of models) {
+    if (queue.includes(m)) continue;
+    const c = cooldowns.get(m.id)!;
+    steps.push({ model: m.id, result: 'skipped-cooling-down', coolingDown: { reason: c.kind, minLeft: Math.ceil((c.until - start) / 60_000) } });
+  }
+  if (queue.length === 0) {
+    log('❌ [chat] every model is out of daily quota until the reset');
+    return done({ ok: false, error: new Error('every model is out of daily quota'), midStream: false, sawQuota: true });
   }
   let lastError: unknown = new Error('no model available');
   let sawQuota = false;
@@ -171,50 +233,55 @@ export async function runChain(opts: {
       const left = limits.bestPhaseMs - elapsed;
       if (left < limits.minBestTryMs && !isLast) {
         log(`⏭️ [chat] skip "${model.id}": ${elapsed} ms gone, too little time left for a slower model`);
+        steps.push({ model: model.id, result: 'skipped-no-time-left', startMs: elapsed });
         continue;
       }
       waitMs = left;
     }
     if (isLast) waitMs = Math.max(waitMs, limits.lastResortWaitMs);
 
+    const step: ChainStep = { model: model.id, result: 'other', startMs: elapsed, waitMs };
+    steps.push(step);
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(new SlowModelError(model.id, waitMs)), waitMs);
     const t0 = now();
     let started = false;
+    let chars = 0;
     try {
       for await (const text of attempt(model, abort.signal)) {
         if (!text) continue;
-        const first = !started;
-        if (first) {
+        if (!started) {
           clearTimeout(timer);
           started = true;
+          step.firstWordMs = now() - start;
           log(`✅ [chat] "${model.id}" first text after ${now() - t0} ms (${now() - start} ms since request)`);
         }
+        chars += text.length;
         emit(text);
-        if (first) onAnswering?.({ modelId: model.id, firstWordMs: now() - start });
       }
       if (!started) throw abort.signal.aborted ? abort.signal.reason : new Error('empty response');
       cooldowns.delete(model.id);
-      return { ok: true, modelId: model.id };
+      Object.assign(step, { result: 'answered', tookMs: now() - t0, chars });
+      return done({ ok: true, modelId: model.id, firstWordMs: step.firstWordMs! });
     } catch (err) {
       const error = abort.signal.aborted && !started ? abort.signal.reason : err;
+      const status = (error as { statusCode?: number } | undefined)?.statusCode;
       if (started) {
         // Text already went out; switching models now would mix two answers.
-        log(`❌ [chat] "${model.id}" broke mid-answer: ${error instanceof Error ? error.message : String(error)}`);
-        return { ok: false, error, midStream: true, sawQuota };
+        log(`❌ [chat] "${model.id}" broke mid-answer: ${errorMessage(error)}`);
+        Object.assign(step, { result: 'broke-mid-answer', tookMs: now() - t0, chars, status, error: errorMessage(error) });
+        return done({ ok: false, error, midStream: true, sawQuota });
       }
       const { kind, retryAfterMs } = classifyError(error);
       if (kind === 'daily-quota' || kind === 'rate-limit') sawQuota = true;
       const skipMs = kind === 'daily-quota' ? dailyQuotaCooldownMs(now()) : (retryAfterMs ?? COOLDOWN_MS[kind]);
       cooldowns.set(model.id, { until: now() + skipMs, kind });
       lastError = error;
-      log(
-        `❌ [chat] "${model.id}" ${kind} after ${now() - t0} ms, skipped for ${Math.ceil(skipMs / 60_000)} min: ` +
-          (error instanceof Error ? error.message : String(error)).slice(0, 100),
-      );
+      Object.assign(step, { result: kind, tookMs: now() - t0, status, error: errorMessage(error), skippedForMin: Math.ceil(skipMs / 60_000) });
+      log(`❌ [chat] "${model.id}" ${kind} after ${now() - t0} ms, skipped for ${Math.ceil(skipMs / 60_000)} min: ${errorMessage(error).slice(0, 100)}`);
     } finally {
       clearTimeout(timer);
     }
   }
-  return { ok: false, error: lastError, midStream: false, sawQuota };
+  return done({ ok: false, error: lastError, midStream: false, sawQuota });
 }

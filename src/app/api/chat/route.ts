@@ -1,7 +1,7 @@
 import { streamText, formatDataStreamPart } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { aiConfig } from '@/config';
-import { MODELS, runChain, type ChainModel, type Cooldowns } from './modelChain';
+import { MODELS, runChain, describeStep, sec, type ChainModel, type Cooldowns } from './modelChain';
 import { buildSystemPrompt, getBlogContext, getProjectsContext, getExperienceContext, getEducationContext, getHireContext } from './agentPrompt';
 
 // The model order, wait limits and per-error cooldowns live in modelChain.ts.
@@ -64,11 +64,18 @@ function streamWithFallback(system: string, messages: unknown) {
         emit: (text) => controller.enqueue(encoder.encode(formatDataStreamPart('text', text))),
         cooldowns,
         log: (line) => console.log(line),
-        // Which model answered, for debugging: sent in the response stream as a
-        // message annotation (DevTools > Network > api/chat), not shown in the chat UI.
-        onAnswering: ({ modelId, firstWordMs }) =>
-          controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [{ model: modelId, firstWordMs }]))),
       });
+      // For debugging only (not shown in the chat UI): which model answered, the
+      // whole chain's time to the first word and to the end of the stream, and
+      // what every model did. Sent at the end of the response stream as a message
+      // annotation (the "8:" line; DevTools > Network > api/chat).
+      const debug = {
+        model: result.ok ? result.modelId : null,
+        firstWord: result.ok ? sec(result.firstWordMs) : null,
+        streamDone: sec(result.totalMs),
+        chain: result.steps.map(describeStep),
+      };
+      controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [debug])));
       if (!result.ok) {
         // If every model failed before answering and any hit a quota, say so;
         // otherwise (including a reply that broke partway) use the generic message.
