@@ -103,10 +103,10 @@ the model that answered:
 
 ```
 8:[{"firstWord":"1.4s","total":"2.6s","chain":[
-  "gemini-4-hydrogen: 429 daily-quota after 0.3s",
-  "gemini-3.8-flash: skipped (daily-quota, 17h 50m left)",
-  "gemini-3.7-flash: skipped (no time left)",
-  "gemini-3.1-flash-lite: answered, first word 1.0s, done 2.2s"]}]
+  "gemini-4-hydrogen (budget 0): 429 daily-quota after 0.3s",
+  "gemini-3.8-flash (low): skipped (daily-quota, 17h 50m left)",
+  "gemini-3.7-flash (low): skipped (no time left)",
+  "gemini-3.1-flash-lite (low): answered, first word 1.0s, done 2.2s"]}]
 ```
 
 Server logs (Vercel) have the same, with Google's error messages.

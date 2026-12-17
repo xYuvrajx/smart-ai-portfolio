@@ -127,6 +127,8 @@ export type Attempt = (model: ChainModel, signal: AbortSignal) => AsyncIterable<
 /** One model's part in a request, for the debug trace sent with each reply. */
 export interface ChainStep {
   model: string;
+  /** The model's thinking setting, e.g. "low" or "budget 0". */
+  thinking?: string;
   /** answered, the kind of failure, or why the model was skipped. */
   result: 'answered' | 'broke-mid-answer' | FailureKind | 'skipped-cooling-down' | 'skipped-no-time-left';
   /** ms since the request started when this model was tried. */
@@ -162,8 +164,13 @@ export const sec = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 export const waitText = (min: number) =>
   min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`;
 
+/** A thinking setting as a short label: { thinkingLevel: 'low' } -> "low", { thinkingBudget: 0 } -> "budget 0". */
+export const thinkingLabel = (t: ThinkingConfig) => ('thinkingLevel' in t ? t.thinkingLevel : `budget ${t.thinkingBudget}`);
+
 /** One short line per model for the debug trace, e.g. "gemini-4-hydrogen: 429 daily-quota after 0.3s". */
-export function describeStep(s: ChainStep): string {
+export function describeStep(step: ChainStep): string {
+  // The model name with its thinking setting, e.g. "gemini-3.1-flash-lite (low)".
+  const s = { ...step, model: step.thinking ? `${step.model} (${step.thinking})` : step.model };
   switch (s.result) {
     case 'answered':
       // This model's own times, from when it was started.
@@ -220,7 +227,7 @@ export async function runChain(opts: {
   for (const m of models) {
     if (queue.includes(m)) continue;
     const c = cooldowns.get(m.id)!;
-    steps.push({ model: m.id, result: 'skipped-cooling-down', coolingDown: { reason: c.kind, minLeft: Math.ceil((c.until - start) / 60_000) } });
+    steps.push({ model: m.id, thinking: thinkingLabel(m.thinking), result: 'skipped-cooling-down', coolingDown: { reason: c.kind, minLeft: Math.ceil((c.until - start) / 60_000) } });
   }
   if (queue.length === 0) {
     log('❌ [chat] every model is out of daily quota until the reset');
@@ -237,14 +244,14 @@ export async function runChain(opts: {
       const left = limits.bestPhaseMs - elapsed;
       if (left < limits.minBestTryMs && !isLast) {
         log(`⏭️ [chat] skip "${model.id}": ${elapsed} ms gone, too little time left for a slower model`);
-        steps.push({ model: model.id, result: 'skipped-no-time-left', startMs: elapsed });
+        steps.push({ model: model.id, thinking: thinkingLabel(model.thinking), result: 'skipped-no-time-left', startMs: elapsed });
         continue;
       }
       waitMs = left;
     }
     if (isLast) waitMs = Math.max(waitMs, limits.lastResortWaitMs);
 
-    const step: ChainStep = { model: model.id, result: 'other', startMs: elapsed, waitMs };
+    const step: ChainStep = { model: model.id, thinking: thinkingLabel(model.thinking), result: 'other', startMs: elapsed, waitMs };
     steps.push(step);
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(new SlowModelError(model.id, waitMs)), waitMs);
