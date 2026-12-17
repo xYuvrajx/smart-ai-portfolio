@@ -55,8 +55,8 @@ export default async function BlogPost({
 
   const relatedPosts = await getRelatedPosts(id, postData.category);
 
-  // Cover lookup: generated covers in /images/blogs (any extension — FLUX returns
-  // JPEG, Imagen returns PNG), then the original /images/<id>.png, else CSS banner.
+  // Cover lookup: covers in /images/blogs (any of these extensions), then the
+  // original /images/<id>.png, else a CSS banner.
   const coverExts = ["png", "jpg", "jpeg", "webp"];
   const coverImage = [
     ...coverExts.map((ext) => ({

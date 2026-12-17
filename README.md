@@ -16,7 +16,7 @@ Personal portfolio of **Yuvraj Chaudhari**, Software Engineer. A terminal-style,
 - **Skills**: the resume's categories (Languages; Frameworks & Libraries; Data & Infrastructure; AI & Tools) as icon chips.
 - **Terminal card**: a short animated summary of his stack and work, plus the AI tools he uses.
 - **Experience & Education**: timeline of roles and his degree.
-- **Blog**: Markdown posts in dated folders, rendered at `/blog` and `/blog/[id]`.
+- **Blog**: Markdown posts in dated folders (`src/content/posts/<date>/`), rendered at `/blog` and `/blog/[id]`, with cover images in `public/images/blogs/<slug>.jpg`.
 - **AI chat widget**: a floating chatbot (below).
 
 ## How the chatbot works
@@ -35,14 +35,13 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
 - **Icons and UI**: Lucide React icons, Radix UI primitives
 - **Blog**: React Markdown with GFM, Gray Matter frontmatter, React Syntax Highlighter, `reading-time`
 - **Hosting and analytics**: Vercel, Vercel Analytics
-- **Tooling**: Cloudflare Workers AI for blog cover images (optional, used by `tools/auto-blog/`)
+- **Blog tooling**: `tools/auto-blog/` scripts for drafting, publishing and archiving posts
 
 ## Prerequisites
 
 - Node.js 18.18 or later (required by Next.js 15.5)
 - npm
 - A [Google AI Studio](https://aistudio.google.com/app/apikey) API key for the chatbot
-- _(Optional)_ A Cloudflare account with Workers AI, only for generating blog cover images
 
 ## Quick start
 
@@ -61,10 +60,6 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
    ```bash
    # Required: Google Gemini powers the chatbot
    GOOGLE_GENERATIVE_AI_API_KEY=your-google-ai-key
-
-   # Optional: only for blog cover-image generation via Cloudflare Workers AI
-   CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
-   CLOUDFLARE_API_TOKEN=your-cloudflare-api-token
    ```
 
 4. **Start the dev server**
@@ -96,10 +91,8 @@ Icons for skills, tech badges, skill categories and social links are mapped in `
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Yes | Google Gemini API key for the chatbot |
-| `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare account ID for blog cover-image generation |
-| `CLOUDFLARE_API_TOKEN` | No | Cloudflare Workers AI token for blog cover-image generation |
 
-> These are server-side variables. Do not prefix them with `NEXT_PUBLIC_`.
+> This is a server-side variable. Do not prefix it with `NEXT_PUBLIC_`.
 
 ## Scripts
 

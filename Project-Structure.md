@@ -23,8 +23,6 @@ smart-ai-portfolio/
 ├── tools/
 │   └── auto-blog/                 # /auto-blog skill tooling
 │       ├── blog-skill.mjs         # research → draft → publish/reject pipeline
-│       ├── generate-blog-images.mjs   # Cloudflare Workers AI cover generation
-│       ├── generate-fallback-covers.py
 │       └── .last-run.json
 └── src/
     ├── app/                       # Next.js App Router
