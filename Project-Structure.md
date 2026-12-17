@@ -23,6 +23,7 @@ smart-ai-portfolio/
 ├── tools/
 │   └── auto-blog/                 # /auto-blog skill tooling
 │       ├── blog-skill.mjs         # research → draft → publish/reject pipeline
+│       ├── cover-kit/             # canvas renderer for blog cover images (kit.js, scenes.js, render.html)
 │       └── .last-run.json
 └── src/
     ├── app/                       # Next.js App Router

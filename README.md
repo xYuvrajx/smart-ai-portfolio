@@ -35,7 +35,7 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
 - **Icons and UI**: Lucide React icons, Radix UI primitives
 - **Blog**: React Markdown with GFM, Gray Matter frontmatter, React Syntax Highlighter, `reading-time`
 - **Hosting and analytics**: Vercel, Vercel Analytics
-- **Blog tooling**: `tools/auto-blog/` scripts for drafting, publishing and archiving posts
+- **Blog tooling**: `tools/auto-blog/` scripts for drafting, publishing and archiving posts, plus `cover-kit/`, a canvas renderer for the blog cover images
 
 ## Prerequisites
 
