@@ -8,24 +8,10 @@ import ReactMarkdown from "react-markdown";
 interface AgentMessageProps {
   role: "user" | "assistant";
   content: string;
-  /** Sent by /api/chat with each reply: which model answered and how fast. */
-  annotations?: unknown[];
 }
 
-/** Finds the { model, firstWordMs } annotation the chat route sends with a reply. */
-function answeredBy(annotations?: unknown[]): { model: string; firstWordMs?: number } | null {
-  for (const a of annotations ?? []) {
-    if (a && typeof a === "object" && typeof (a as { model?: unknown }).model === "string") {
-      const { model, firstWordMs } = a as { model: string; firstWordMs?: unknown };
-      return { model, firstWordMs: typeof firstWordMs === "number" ? firstWordMs : undefined };
-    }
-  }
-  return null;
-}
-
-export default function AgentMessage({ role, content, annotations }: AgentMessageProps) {
+export default function AgentMessage({ role, content }: AgentMessageProps) {
   const isAgent = role === "assistant";
-  const via = isAgent ? answeredBy(annotations) : null;
 
   return (
     <div
@@ -140,12 +126,6 @@ export default function AgentMessage({ role, content, annotations }: AgentMessag
         >
           {content}
         </ReactMarkdown>
-        {via && (
-          <div className="mt-2 pt-1.5 border-t border-white/5 text-[10px] font-mono text-terminal-muted">
-            {via.model}
-            {via.firstWordMs !== undefined && ` · ${(via.firstWordMs / 1000).toFixed(1)} s`}
-          </div>
-        )}
       </div>
 
       {!isAgent && (

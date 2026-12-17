@@ -64,7 +64,8 @@ function streamWithFallback(system: string, messages: unknown) {
         emit: (text) => controller.enqueue(encoder.encode(formatDataStreamPart('text', text))),
         cooldowns,
         log: (line) => console.log(line),
-        // Tell the client which model answered, so it can show it under the reply.
+        // Which model answered, for debugging: sent in the response stream as a
+        // message annotation (DevTools > Network > api/chat), not shown in the chat UI.
         onAnswering: ({ modelId, firstWordMs }) =>
           controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [{ model: modelId, firstWordMs }]))),
       });
