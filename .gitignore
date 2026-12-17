@@ -53,6 +53,10 @@ next-env.d.ts
 #claude
 .claude
 
+# Codex local skills
+.agents/
+.codex/
+
 # misc
 scripts
 
