@@ -1,7 +1,13 @@
-import { personalInfo, projects, experiences, skillCategories, education, socialLinks, } from '@/config'; import { getSortedPostsData } from '@/utils/markdown';
+import { personalInfo, projects, experiences, skillCategories, education, socialLinks, background } from '@/config';
+import { getSortedPostsData } from '@/utils/markdown';
 
 // Curated public links for the model (drop UI-only icon fields to save tokens).
 const links = socialLinks.map((l) => `${l.name}: ${l.url}`).join('\n');
+
+// Skills as "Category: a, b, c" lines, in resume order (UI icon names dropped).
+const skills = skillCategories
+  .map((c) => `${c.name}: ${c.skills.map((s) => s.name).join(', ')}`)
+  .join('\n');
 
 // Reused by the /experience and /education blocks to point users to more detail.
 const linkedinUrl = socialLinks.find((l) => l.name === 'LinkedIn')?.url;
@@ -10,8 +16,9 @@ const linkedinUrl = socialLinks.find((l) => l.name === 'LinkedIn')?.url;
 // the raw dump so they aren't serialized twice on every request.
 const { pitch, availability, ...personalCore } = personalInfo;
 
-// Static portfolio data injected on every request. Kept as a module constant so
-// it's serialized once at import, not rebuilt per request.
+// Static portfolio data injected into the system prompt on every request
+// (structured context injection: no retrieval step). Kept as a module constant
+// so it's serialized once at import, not rebuilt per request.
 const portfolioContext = `
 Personal Info:
 ${JSON.stringify(personalCore, null, 2)}
@@ -25,8 +32,17 @@ ${JSON.stringify(availability, null, 2)}
 Links & Contact:
 ${links}
 
-Skills:
-${JSON.stringify(skillCategories, null, 2)}
+Skills (grouped as on his resume):
+${skills}
+
+Skills in depth (where and how he has used them):
+${background.skillsInDepth.map((s) => `- ${s}`).join('\n')}
+
+How he works:
+${background.workingStyle.map((s) => `- ${s}`).join('\n')}
+
+CS fundamentals he has studied:
+${background.fundamentals.map((s) => `- ${s}`).join('\n')}
 
 Experience:
 ${JSON.stringify(experiences, null, 2)}
@@ -110,7 +126,7 @@ export function getExperienceContext(): string {
       ## EXPERIENCE (how to present work history)
       - Open with ONE plain, factual sentence about his experience — NO buzzwords or hype (no "GenAI", "high-impact", "track record", "scalable architecture"). Just state what he's done.
       - Don't over-emphasize AI; present his work across the full stack. Mention specific tech (OpenAI, MongoDB, React) only as plain facts inside the bullets, not as headline labels.
-      - Then list each role: company, title, dates, and a few concrete bullets from the data.
+      - Then list each role: company, title, dates, and a few concrete points in your own words (use the role's \`details\` too, not only the resume bullets).
       - Close by ALWAYS including a clickable [LinkedIn](${linkedinUrl}) link for more, and a /projects link to see the work in practice.`;
 }
 
@@ -162,6 +178,7 @@ export function buildSystemPrompt(extraContext = ''): string {
 
       ## Grounding (CRITICAL - never hallucinate)
       - Answer ONLY from the PORTFOLIO DATA below. Do NOT invent projects, employers, dates, skills, or metrics.
+      - The data goes well beyond his resume: each role and project has a \`details\` list, plus the "Skills in depth", "How he works" and "CS fundamentals" sections. Use them to answer specific and follow-up questions with real depth (how something works, why it was built, what tech it uses).
       - If something isn't in the data, say so plainly (e.g. "That's not in his portfolio, but you can ask him directly at ${personalInfo.email}").
       - When relevant, cite specifics by name (actual project names, companies, technologies) rather than speaking in generalities.
 
@@ -185,6 +202,10 @@ export function buildSystemPrompt(extraContext = ''): string {
       - Use bullet points liberally - they're scannable
       - Lead with the most important info FIRST
       - NO walls of text. Ever.
+
+      ## Answer in your own words
+      - Talk like a knowledgeable colleague, not a resume. Do NOT copy resume bullets or the \`achievements\` text word for word; pick the facts that answer the question and explain them plainly.
+      - Prefer the specific detail that fits the question over repeating his headline numbers in every answer.
 
       ## Formatting
       - **Bold** for key terms and emphasis

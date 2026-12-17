@@ -17,6 +17,7 @@ export const personalInfo: PersonalInfo = {
     openToRoles: [
       "Software Engineer",
       "Full-Stack Engineer",
+      "Backend Engineer",
     ],
     locationFlexibility: "Open to work in India or globally",
   },
@@ -24,10 +25,10 @@ export const personalInfo: PersonalInfo = {
   profileImage: "/images/me/profile.png",
   website: "https://chaudhari-yuvraj.web.app/",
   summary:
-    "Full-stack developer based in India passionate about building accessible web apps that users love. Experienced in GenAI/LLM-led automation solutions, complex data pipelines, and responsive React applications.",
+    "Software Engineer at AlmaConnect (remote, Jan 2025 – present) working across Ruby on Rails, React, MongoDB and Elasticsearch. Built an AI-agent publishing system, a natural-language reporting interface and LLM-based news matching over large prospect datasets. Side projects in Java/Spring Boot and Next.js.",
   pitch: [
-    "I'm a problem solver first — I dig into the real constraint before writing code, and I stay forward-looking, spotting where a new technology genuinely fits into an existing system and integrating it cleanly instead of chasing hype.",
-    "I work across the whole stack, from React UIs to distributed background jobs on MongoDB and Elasticsearch, and I optimize for performance, not just features — 60% higher throughput and 40% lower query latency at AlmaConnect.",
-    "I move fast with modern tooling (Claude Code, Cursor, n8n) without skipping the fundamentals — Jest tests, Lighthouse audits, and fault-tolerant integrations. For example, integrating OpenAI GPT into a production pipeline to cut manual review time by 80%.",
+    "I'm a problem solver first — I dig into the real constraint before writing code, and I look for where a new technology genuinely fits into an existing system and integrate it cleanly instead of chasing hype.",
+    "I work across the whole stack, from React UIs to Rails/Sidekiq pipelines over 28M+ prospect records in MongoDB and Elasticsearch, and I care about performance: preload services for the newsfeed, precomputed prospect metrics through a zero-downtime migration, and one shared query layer for aggregations.",
+    "I ship AI features as dependable software: an AI-agent publishing system with scoped-token auth, duplicate-safe runs, preflight checks and audit trails that brought manual review down by 82%, and a natural-language reporting tool where schema-driven prompts and caching cut token usage by 45%.",
   ],
 };

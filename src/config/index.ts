@@ -9,4 +9,4 @@ export * from "./skills";
 export * from "./social";
 export * from "./ai";
 export * from "./content";
-export * from "./about";
+export * from "./background";

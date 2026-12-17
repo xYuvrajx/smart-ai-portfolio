@@ -1,33 +1,6 @@
-import type { AIConfig, AICapability, SlashCommand } from "./types";
+import type { AIConfig, SlashCommand } from "./types";
 import { personalInfo } from "./personal";
 import { socialLinks } from "./social";
-
-const capabilities: AICapability[] = [
-  {
-    icon: "Brain",
-    title: "RAG",
-    description: "Vector search & retrieval",
-    iconColor: "text-purple-400",
-  },
-  {
-    icon: "Bot",
-    title: "Agents",
-    description: "LangChain & tools",
-    iconColor: "text-terminal-green",
-  },
-  {
-    icon: "Database",
-    title: "Vector DBs",
-    description: "pgvector & embeddings",
-    iconColor: "text-terminal-cyan",
-  },
-  {
-    icon: "Zap",
-    title: "LLMs",
-    description: "OpenAI & streaming",
-    iconColor: "text-amber-400",
-  },
-];
 
 const slashCommands: Record<string, SlashCommand> = {
   "/skills": {
@@ -52,7 +25,7 @@ const slashCommands: Record<string, SlashCommand> = {
   },
   "/education": {
     description: "Show education",
-    query: `What is ${personalInfo.firstName}'s educational background and certifications?`,
+    query: `What is ${personalInfo.firstName}'s educational background?`,
   },
 };
 
@@ -96,21 +69,8 @@ Welcome to ${personalInfo.firstName}'s portfolio. The rabbit hole goes deep - tr
   ping: `pong! 🏓 Latency: 0ms (${personalInfo.firstName}'s always ready)`,
 };
 
-const fallbackContext = `
-${personalInfo.fullName} - ${personalInfo.title}
-Location: ${personalInfo.location.display}
-Email: ${personalInfo.email}
-GitHub: ${githubLink?.url.replace("https://", "")}
-LinkedIn: ${linkedinLink?.url.replace("https://", "")}
-
-Currently working at ePhilos AG as a Full Stack Developer.
-Skills: React, Next.js, TypeScript, PHP, Node.js, LangChain, OpenAI
-`;
-
 export const aiConfig: AIConfig = {
-  capabilities,
   slashCommands,
   easterEggs,
   systemPromptName: personalInfo.firstName,
-  fallbackContext,
 };

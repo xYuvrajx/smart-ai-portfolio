@@ -3,13 +3,9 @@ import { personalInfo } from "./personal";
 
 export const heroContent: HeroContent = {
   greeting: "Hi, I'm",
-  roles: [
-    "Full Stack Developer",
-    "Agentic Coder",
-    "AI Engineer",
-    "Problem Solver",
-  ],
-  description: `Building intelligent software with modern web technologies. Specializing in React, Next.js, and AI/ML integration.`,
+  roles: ["Software Engineer", "Full-Stack Engineer", "Backend Engineer"],
+  description:
+    "Software engineer based in India, passionate about building reliable software that users love.",
   ctaButtons: {
     primary: {
       text: "View Resume",

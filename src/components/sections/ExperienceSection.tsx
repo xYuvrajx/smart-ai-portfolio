@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Briefcase, MapPin, Calendar } from "lucide-react";
 import { experiences, education } from "@/config";
+import { getTechIcon } from "@/lib/icons";
 
 const allExperience = [
   ...experiences,
@@ -97,14 +98,18 @@ export default function ExperienceSection() {
 
                 {/* Tech tags */}
                 <div className="flex flex-wrap gap-0.5 mt-1">
-                  {exp.tech.slice(0, 3).map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-1 py-0.5 text-[6px] rounded bg-inner-card-bg border border-inner-card-border text-terminal-muted"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                  {exp.tech.slice(0, 3).map((tech) => {
+                    const TechIcon = getTechIcon(tech);
+                    return (
+                      <span
+                        key={tech}
+                        className="inline-flex items-center gap-0.5 px-1 py-0.5 text-[6px] rounded bg-inner-card-bg border border-inner-card-border text-terminal-muted"
+                      >
+                        <TechIcon size={7} className="flex-shrink-0" aria-hidden />
+                        {tech}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             </motion.div>

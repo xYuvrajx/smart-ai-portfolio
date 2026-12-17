@@ -70,6 +70,8 @@ export interface Project {
   metrics?: string;
   tech: string[];
   image?: string;
+  /** More depth for the AI chatbot (not shown on the site). */
+  details?: string[];
 }
 
 // Experience
@@ -86,6 +88,8 @@ export interface Experience {
   achievements: string[];
   tech: string[];
   type: "fulltime" | "freelance" | "contract" | "internship";
+  /** More depth for the AI chatbot (not shown on the site). */
+  details?: string[];
 }
 
 // Education
@@ -103,6 +107,16 @@ export interface Education {
   location?: string;
 }
 
+// Background for the AI chatbot only (not shown on the site)
+export interface Background {
+  /** Skills with context: where and how he has used them. */
+  skillsInDepth: string[];
+  /** How he works day to day. */
+  workingStyle: string[];
+  /** Computer-science fundamentals he has studied. */
+  fundamentals: string[];
+}
+
 // Certification
 export interface Certification {
   name: string;
@@ -111,24 +125,19 @@ export interface Certification {
   description: string;
 }
 
-// Skill with level
+// Skill (its icon comes from getTechIcon() in src/lib/icons.ts)
 export interface Skill {
   name: string;
-  level: number;
+  /** Optional self-rating (0-100). Not shown on the site. */
+  level?: number;
 }
 
 // Skill Category
 export interface SkillCategory {
   name: string;
+  /** Lucide icon name, resolved by getIcon() in src/lib/icons.ts. */
   icon: string;
   skills: Skill[];
-}
-
-// Visual Skill (for skills grid)
-export interface VisualSkill {
-  name: string;
-  icon: string;
-  color: string;
 }
 
 // Social Link
@@ -136,15 +145,8 @@ export interface SocialLink {
   name: string;
   url: string;
   username: string;
+  /** Lucide icon name, resolved by getIcon() in src/lib/icons.ts. */
   icon: string;
-}
-
-// AI Capability
-export interface AICapability {
-  icon: string;
-  title: string;
-  description: string;
-  iconColor: string;
 }
 
 // Slash Command
@@ -161,11 +163,9 @@ export interface EasterEgg {
 
 // AI Configuration
 export interface AIConfig {
-  capabilities: AICapability[];
   slashCommands: Record<string, SlashCommand>;
   easterEggs: Record<string, string>;
   systemPromptName: string;
-  fallbackContext: string;
 }
 
 // Hero Content
@@ -185,17 +185,4 @@ export interface HeroContent {
       icon: string;
     };
   };
-}
-
-// Language
-export interface Language {
-  language: string;
-  proficiency: string;
-}
-
-// About Configuration
-export interface AboutConfig {
-  languages: Language[];
-  interests: string[];
-  softSkills: string[];
 }

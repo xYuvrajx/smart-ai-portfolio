@@ -3,39 +3,17 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { personalInfo, socialLinks, heroContent } from "@/config";
-import {
-  Github,
-  Linkedin,
-  Twitter,
-  MapPin,
-  Mail,
-  ExternalLink,
-  Globe,
-  FileText,
-  LucideIcon,
-} from "lucide-react";
+import { MapPin, Mail } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { getIcon } from "@/lib/icons";
 
-const iconMap: Record<string, LucideIcon> = {
-  GitHub: Github,
-  LinkedIn: Linkedin,
-  Twitter: Twitter,
-  Email: Mail,
-  Website: Globe,
-  Resume: FileText,
-};
+const roles = heroContent.roles;
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
-
-  const roles = [
-    "Software Engineer",
-    "Full Stack Developer",
-    "AI Automation Expert",
-  ];
 
   useEffect(() => {
     const currentRole = roles[roleIndex];
@@ -63,7 +41,7 @@ export default function HeroSection() {
         setIsTyping(true);
       }
     }
-  }, [displayText, isTyping, roleIndex, roles]);
+  }, [displayText, isTyping, roleIndex]);
 
   return (
     <div className="h-full bento-card p-3 md:p-3.5 lg:p-4 xl:p-5 flex flex-col relative overflow-hidden">
@@ -83,6 +61,7 @@ export default function HeroSection() {
             src={personalInfo.profileImage}
             alt={personalInfo.fullName}
             fill
+            sizes="80px"
             className="object-cover"
             priority
           />
@@ -166,8 +145,7 @@ export default function HeroSection() {
           transition={{ delay: 0.6 }}
           className="text-terminal-muted text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] xl:text-xs leading-relaxed flex-shrink-0"
         >
-          Full-stack engineer passionate about leveraging{" "}
-          <span className="text-terminal-cyan">AI tools</span> to build smart, high-performance applications. Driven by a love for automating workflows.
+          {heroContent.description}
         </motion.p>
       </div>
 
@@ -179,7 +157,7 @@ export default function HeroSection() {
         className="relative z-10 flex-shrink-0 flex items-center gap-1 md:gap-1.5 pt-1.5"
       >
         {socialLinks.map((link, index) => {
-          const Icon = iconMap[link.name] || ExternalLink;
+          const Icon = getIcon(link.icon);
           return (
             <motion.div
               key={link.name}

@@ -1,6 +1,6 @@
-import { Github, Linkedin, Mail, Twitter, FileText } from "lucide-react";
 import type { SocialLink } from "./types";
 
+// `icon` is a Lucide icon name resolved by getIcon() in src/lib/icons.ts.
 export const socialLinks: SocialLink[] = [
   {
     name: "GitHub",
@@ -10,8 +10,8 @@ export const socialLinks: SocialLink[] = [
   },
   {
     name: "LinkedIn",
-    url: "https://www.linkedin.com/in/yuvraj-chaudhari-/",
-    username: "yuvraj-chaudhari-",
+    url: "https://www.linkedin.com/in/yuvraj--chaudhari",
+    username: "yuvraj--chaudhari",
     icon: "Linkedin",
   },
   {
@@ -24,11 +24,11 @@ export const socialLinks: SocialLink[] = [
     name: "Website",
     url: "https://chaudhari-yuvraj.web.app/",
     username: "chaudhari-yuvraj.web.app",
-    icon: "Globe", // Fallback for Website icon
+    icon: "Globe",
   },
   {
     name: "Resume",
-    url: "https://drive.google.com/file/d/1nRJpJM9WObagIH6sGXjWP7LS7g7Wx-mi/view?usp=sharing",
+    url: "https://drive.google.com/file/d/1nRJpJM9WObagIH6sGXjWP7LS7g7Wx-mi/view",
     username: "View Resume",
     icon: "FileText",
   },

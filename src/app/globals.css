@@ -350,6 +350,24 @@
   opacity: 1;
 }
 
+/* Thin horizontal scrollbar for the projects row (desktop) */
+@media (min-width: 768px) {
+  .products-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--terminal-border)) transparent;
+  }
+  .products-scrollbar::-webkit-scrollbar {
+    height: 6px;
+  }
+  .products-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .products-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--terminal-border));
+    border-radius: 3px;
+  }
+}
+
 /* Hide scrollbar utility */
 .scrollbar-hide {
   -ms-overflow-style: none;

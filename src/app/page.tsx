@@ -13,10 +13,12 @@ export default async function HomePage() {
   return (
     <main className="h-full overflow-hidden flex justify-center">
       <div className="h-full w-full max-w-[1440px] px-3 md:px-4 lg:px-6 py-2 md:py-3">
-        {/* Mobile: scrollable, Desktop: fixed viewport fit */}
-        <div className="h-full overflow-y-auto md:overflow-hidden">
+        {/* Mobile: scrollable. Desktop: fits the viewport, but on short screens
+            the grid keeps a minimum height and the page scrolls instead of
+            squeezing the cards. */}
+        <div className="h-full overflow-y-auto">
           {/* Desktop Grid Layout */}
-          <div className="hidden md:grid md:h-full md:grid-cols-3 md:grid-rows-[minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,0.55fr)] gap-2.5">
+          <div className="hidden md:grid md:h-full md:min-h-[760px] md:grid-cols-3 md:grid-rows-[minmax(0,1.05fr)_minmax(0,1.15fr)_minmax(0,0.55fr)] gap-2.5">
             {/* Row 1, Col 1: Hero */}
             <div className="min-h-0 h-full">
               <HeroSection />

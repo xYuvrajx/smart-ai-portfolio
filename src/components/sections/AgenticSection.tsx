@@ -2,67 +2,69 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import {
-  Terminal,
-  Cpu,
-  Workflow,
-  Sparkles,
-  ChevronRight,
-  Rocket,
-} from "lucide-react";
+import { Terminal, Sparkles, ChevronRight } from "lucide-react";
+import { getTechIcon } from "@/lib/icons";
 
+// The resume's "AI & Tools" skills. Icons come from getTechIcon().
 const agenticTools = [
   {
+    name: "OpenAI API",
+    tag: "api",
+    color: "text-emerald-600 dark:text-emerald-400",
+    borderColor: "border-emerald-300 dark:border-emerald-400/30",
+    bgColor: "bg-emerald-50 dark:bg-emerald-400/10",
+    desc: "LLM features in production",
+  },
+  {
     name: "Claude Code",
-    tag: "opus-4.6",
+    tag: "cli",
     color: "text-orange-600 dark:text-orange-400",
     borderColor: "border-orange-300 dark:border-orange-400/30",
     bgColor: "bg-orange-50 dark:bg-orange-400/10",
-    icon: Terminal,
-    desc: "AI pair programmer",
+    desc: "Coding agent",
   },
   {
-    name: "Antigravity",
-    tag: "v2.0",
-    color: "text-violet-600 dark:text-violet-400",
-    borderColor: "border-violet-300 dark:border-violet-400/30",
-    bgColor: "bg-violet-50 dark:bg-violet-400/10",
-    icon: Rocket,
-    desc: "Code acceleration",
-  },
-  {
-    name: "Cursor",
-    tag: "agent",
+    name: "Codex",
+    tag: "cli",
     color: "text-sky-600 dark:text-sky-400",
     borderColor: "border-sky-300 dark:border-sky-400/30",
     bgColor: "bg-sky-50 dark:bg-sky-400/10",
-    icon: Cpu,
-    desc: "AI-native editor",
+    desc: "Coding agent",
   },
   {
-    name: "n8n",
-    tag: "workflows",
-    color: "text-rose-600 dark:text-rose-400",
-    borderColor: "border-rose-300 dark:border-rose-400/30",
-    bgColor: "bg-rose-50 dark:bg-rose-400/10",
-    icon: Workflow,
-    desc: "Workflow automation",
+    name: "MCP",
+    tag: "protocol",
+    color: "text-violet-600 dark:text-violet-400",
+    borderColor: "border-violet-300 dark:border-violet-400/30",
+    bgColor: "bg-violet-50 dark:bg-violet-400/10",
+    desc: "Tool integrations for agents",
   },
 ];
 
-const terminalLines = [
-  { type: "prompt", text: "npm run deploy --stack ai-automation" },
-  { type: "output", text: "  Initializing GenAI pipeline...", color: "text-orange-600 dark:text-orange-400" },
-  { type: "blank", text: "" },
-  { type: "prompt", text: "n8n workflow execute --id=prospect-matching" },
-  { type: "success", text: "  \u2714 Data parsed from RSS feeds" },
-  { type: "success", text: "  \u2714 OpenAI GPT scoring complete" },
-  { type: "success", text: "  \u2714 Results indexed in Elasticsearch" },
-  { type: "output", text: "  Pipeline execution successful.", color: "text-terminal-green" },
-  { type: "blank", text: "" },
-  { type: "prompt", text: "status --mode fullstack" },
-  { type: "output", text: "  React \u00b7 Node \u00b7 MongoDB", color: "text-amber-600 dark:text-amber-400" },
-  { type: "output", text: "  System running at optimal capacity.", color: "text-terminal-muted" },
+type TerminalLine =
+  | { type: "prompt"; text: string }
+  | { type: "output"; text: string; color?: string }
+  | { type: "item"; name: string; detail: string }
+  | { type: "blank" };
+
+// Every line here comes from the resume. "item" lines lay out as two columns
+// that wrap cleanly on narrow screens (no space-padding).
+const terminalLines: TerminalLine[] = [
+  { type: "prompt", text: "whoami" },
+  { type: "output", text: "yuvraj · software engineer", color: "text-orange-600 dark:text-orange-400" },
+  { type: "blank" },
+  { type: "prompt", text: "cat stack.txt" },
+  { type: "output", text: "Ruby on Rails · React · MongoDB · Elasticsearch", color: "text-amber-600 dark:text-amber-400" },
+  { type: "output", text: "Java · Spring Boot · PostgreSQL · Next.js", color: "text-amber-600 dark:text-amber-400" },
+  { type: "blank" },
+  { type: "prompt", text: "ls ~/work/almaconnect" },
+  { type: "item", name: "ai-agent-publishing", detail: "40K+ articles/month" },
+  { type: "item", name: "ai-reports", detail: "NL segmentation, 18M+ profiles" },
+  { type: "item", name: "news-matching", detail: "900K+ RSS feeds/day" },
+  { type: "item", name: "rails-pipelines", detail: "28M+ prospect records" },
+  { type: "blank" },
+  { type: "prompt", text: "ls ~/projects" },
+  { type: "output", text: "feature-flags  smart-portfolio  n8n-automation", color: "text-terminal-cyan" },
 ];
 
 export default function AgenticSection() {
@@ -111,7 +113,7 @@ export default function AgenticSection() {
           <div className="flex items-center gap-1 ml-2 min-w-0">
             <Terminal size={10} className="text-terminal-muted flex-shrink-0" />
             <span className="text-[9px] font-mono text-terminal-muted truncate">
-              yuvraj@dev<span className="text-terminal-muted/50">:</span><span className="text-terminal-cyan">~/agentic</span>
+              yuvraj@dev<span className="text-terminal-muted/50">:</span><span className="text-terminal-cyan">~</span>
             </span>
           </div>
         </div>
@@ -144,10 +146,13 @@ export default function AgenticSection() {
                 <ChevronRight size={8} className="text-terminal-green flex-shrink-0 mt-[1px]" />
                 <span className="text-terminal-text">{line.text}</span>
               </div>
-            ) : line.type === "success" ? (
-              <span className="text-terminal-green">{line.text}</span>
+            ) : line.type === "item" ? (
+              <div className="pl-3 flex flex-wrap gap-x-3 text-terminal-green">
+                <span className="min-w-[22ch]">{"\u2714"} {line.name}</span>
+                <span className="text-terminal-muted">{line.detail}</span>
+              </div>
             ) : (
-              <span className={line.color || "text-terminal-muted"}>
+              <span className={`pl-3 whitespace-pre-wrap ${line.color || "text-terminal-muted"}`}>
                 {line.text}
               </span>
             )}
@@ -173,14 +178,14 @@ export default function AgenticSection() {
         <div className="px-3 pt-1.5 pb-1 flex items-center gap-1.5">
           <Sparkles size={9} className="text-terminal-green" />
           <span className="text-[8px] font-semibold uppercase tracking-widest text-terminal-muted">
-            Agentic Stack
+            AI &amp; Tools
           </span>
         </div>
 
         {/* Tools grid */}
         <div className="grid grid-cols-2 gap-1 px-2 pb-2">
           {agenticTools.map((tool, index) => {
-            const Icon = tool.icon;
+            const Icon = getTechIcon(tool.name);
             return (
               <motion.div
                 key={tool.name}

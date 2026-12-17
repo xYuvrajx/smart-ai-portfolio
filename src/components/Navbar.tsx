@@ -2,17 +2,9 @@
 
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
-import { Terminal, Github, Linkedin, Twitter, Mail, Globe, FileText, LucideIcon } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { personalInfo, socialLinks } from "@/config";
-
-const iconMap: Record<string, LucideIcon> = {
-  GitHub: Github,
-  LinkedIn: Linkedin,
-  Twitter: Twitter,
-  Email: Mail,
-  Website: Globe,
-  Resume: FileText,
-};
+import { getIcon } from "@/lib/icons";
 
 export default function Navbar() {
   return (
@@ -43,7 +35,7 @@ export default function Navbar() {
             {/* Social links */}
             <div className="hidden sm:flex items-center gap-1">
               {socialLinks.map((link) => {
-                const Icon = iconMap[link.name] || Github;
+                const Icon = getIcon(link.icon);
                 return (
                   <a
                     key={link.name}

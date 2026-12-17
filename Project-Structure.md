@@ -12,9 +12,10 @@ smart-ai-portfolio/
 ├── tsconfig.json
 ├── vercel.json
 ├── docs/
-│   └── gemini-models.md           # Notes on the Gemini model fallback chain
+│   └── gemini-models.md           # Gemini model benchmarks + fallback chain
 ├── public/
-│   ├── icons/                     # Favicons + tech-icon sprite
+│   ├── icons/                     # Favicons
+│   ├── og-image.png               # Link-preview image (Open Graph / X)
 │   └── images/
 │       ├── blogs/                 # Blog cover images
 │       ├── me/                    # Profile photo
@@ -28,7 +29,7 @@ smart-ai-portfolio/
 └── src/
     ├── app/                       # Next.js App Router
     │   ├── api/chat/              # Gemini chat endpoint
-    │   │   ├── route.ts           # Streaming + multi-model fallback chain
+    │   │   ├── route.ts           # Streaming, model fallback chain, thinking caps
     │   │   └── agentPrompt.ts     # System prompt + per-command context blocks
     │   ├── blog/
     │   │   ├── page.tsx           # Blog index
@@ -61,9 +62,9 @@ smart-ai-portfolio/
     │   ├── education.ts
     │   ├── skills.ts
     │   ├── social.ts
-    │   ├── ai.ts                  # AI capabilities, slash commands, easter eggs
-    │   ├── content.ts             # Hero / section copy
-    │   ├── about.ts
+    │   ├── ai.ts                  # Slash commands, easter eggs
+    │   ├── content.ts             # Hero copy
+    │   ├── background.ts          # Chatbot-only background
     │   ├── seo.ts                 # SEO + Open Graph / X card metadata
     │   ├── types.ts
     │   └── index.ts
@@ -72,6 +73,7 @@ smart-ai-portfolio/
     │       ├── 2026-05-12/ … 2026-06-23/
     │       └── drafts/            # Work-in-progress posts
     ├── lib/
+    │   ├── icons.ts               # Icon lookup for skills, tech, socials
     │   └── utils.ts
     ├── utils/
     │   └── markdown.ts            # Frontmatter parsing + post loading

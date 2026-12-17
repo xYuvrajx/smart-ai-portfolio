@@ -1,15 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code2, Server, Database, Brain, LucideIcon } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { skillCategories } from "@/config";
-
-const iconMap: Record<string, LucideIcon> = {
-  Code2,
-  Server,
-  Database,
-  Brain,
-};
+import { getIcon, getTechIcon } from "@/lib/icons";
 
 export default function SkillsSection() {
   return (
@@ -18,7 +12,7 @@ export default function SkillsSection() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-1.5 mb-4 flex-shrink-0"
+        className="flex items-center gap-1.5 mb-3 flex-shrink-0"
       >
         <div className="w-5 h-5 rounded-lg bg-terminal-green/10 flex items-center justify-center">
           <Code2 size={11} className="text-terminal-green" />
@@ -26,55 +20,43 @@ export default function SkillsSection() {
         <h2 className="text-xs font-semibold text-foreground">Skills</h2>
       </motion.div>
 
-      {/* All Categories Grid */}
-      <div className="flex-1 grid grid-cols-2 content-start gap-x-2 gap-y-3 min-h-0 overflow-y-auto scrollbar-hide">
+      {/* Categories, in resume order */}
+      <div className="flex-1 flex flex-col gap-3 md:gap-2 2xl:gap-3 min-h-0 overflow-y-auto scrollbar-hide">
         {skillCategories.map((category, catIndex) => {
-          const Icon = iconMap[category.icon] || Code2;
+          const CategoryIcon = getIcon(category.icon, Code2);
           return (
             <motion.div
               key={category.name}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 + catIndex * 0.05 }}
-              className="flex flex-col gap-1"
+              className="flex flex-col gap-1.5 md:gap-1 2xl:gap-1.5"
             >
-              {/* Category Label */}
+              {/* Category label */}
               <div className="flex items-center gap-1">
-                <Icon
-                  size={9}
-                  className="text-terminal-green flex-shrink-0"
-                />
-                <span className="text-[8px] lg:text-[9px] font-semibold text-foreground truncate">
+                <CategoryIcon size={10} className="text-terminal-green flex-shrink-0" />
+                <span className="text-[9px] 2xl:text-[10px] font-semibold text-foreground truncate">
                   {category.name}
                 </span>
               </div>
 
-              {/* Skills */}
-              <div className="space-y-1">
-                {category.skills.map((skill, index) => (
-                  <div key={skill.name}>
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[8px] lg:text-[9px] text-foreground/80">
-                        {skill.name}
-                      </span>
-                      <span className="text-[7px] lg:text-[8px] text-terminal-muted tabular-nums">
-                        {skill.level}%
-                      </span>
-                    </div>
-                    <div className="h-1 bg-inner-card-bg border border-inner-card-border rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${skill.level}%` }}
-                        transition={{
-                          duration: 0.5,
-                          delay: 0.1 + catIndex * 0.08 + index * 0.03,
-                        }}
-                        className="h-full bg-gradient-to-r from-terminal-green to-terminal-cyan rounded-full"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* Skill chips */}
+              <ul className="flex flex-wrap gap-1">
+                {category.skills.map((skill) => {
+                  const SkillIcon = getTechIcon(skill.name);
+                  return (
+                    <li
+                      key={skill.name}
+                      className="inline-flex items-center gap-1 px-1.5 py-[3px] md:px-1 md:py-0.5 xl:px-1.5 2xl:py-[3px] rounded-md
+                                 bg-inner-card-bg border border-inner-card-border
+                                 text-[9px] md:text-[8px] xl:text-[9px] 2xl:text-[10px] text-foreground/80"
+                    >
+                      <SkillIcon className="w-[11px] h-[11px] md:w-[9px] md:h-[9px] xl:w-[10px] xl:h-[10px] 2xl:w-[11px] 2xl:h-[11px] text-terminal-cyan flex-shrink-0" aria-hidden />
+                      {skill.name}
+                    </li>
+                  );
+                })}
+              </ul>
             </motion.div>
           );
         })}

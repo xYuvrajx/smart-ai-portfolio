@@ -1,22 +1,33 @@
 import type { SEOConfig } from "./types";
 import { personalInfo } from "./personal";
 
+// Shown in link previews (Open Graph / X cards).
+const shortDescription =
+  "Software Engineer working across Ruby on Rails, React, MongoDB and Elasticsearch. Projects, experience and an AI chatbot that answers questions about his work.";
+
 export const seoConfig: SEOConfig = {
   siteName: `${personalInfo.fullName} Portfolio`,
   siteUrl: "https://yuvraj-chaudhari.vercel.app",
   description:
-    "Full Stack Developer & AI Engineer specializing in React, Next.js, TypeScript, and AI-powered applications. Building intelligent software with modern web technologies.",
+    "Software Engineer at AlmaConnect working across Ruby on Rails, React, MongoDB and Elasticsearch. Side projects in Java/Spring Boot and Next.js.",
   keywords: [
-    "Full Stack Developer",
-    "AI Engineer",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "LangChain",
-    "OpenAI",
-    "Web Development",
-    "Software Engineer",
     personalInfo.fullName,
+    "Software Engineer",
+    "Full-Stack Engineer",
+    "Backend Engineer",
+    "Ruby on Rails",
+    "React",
+    "Java",
+    "Spring Boot",
+    "TypeScript",
+    "Next.js",
+    "Node.js",
+    "MongoDB",
+    "Elasticsearch",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "OpenAI API",
   ],
   author: {
     name: personalInfo.fullName,
@@ -26,22 +37,20 @@ export const seoConfig: SEOConfig = {
     type: "website",
     locale: "en_US",
     title: `${personalInfo.fullName} - ${personalInfo.title}`,
-    description:
-      "Full Stack Developer & AI Engineer building intelligent software with modern web technologies.",
+    description: shortDescription,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: `${personalInfo.fullName} - ${personalInfo.title}`,
+        alt: `${personalInfo.fullName} - ${personalInfo.title} portfolio`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${personalInfo.fullName} - ${personalInfo.title}`,
-    description:
-      "Full Stack Developer & AI Engineer building intelligent software with modern web technologies.",
+    description: shortDescription,
     images: ["/og-image.png"],
     creator: "@yuvraj_4903",
   },

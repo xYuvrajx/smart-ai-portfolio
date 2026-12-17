@@ -10,15 +10,40 @@ export const experiences: Experience[] = [
     endDate: "Present",
     location: "Remote",
     description:
-      "Designed and deployed GenAI/LLM-led automation solutions using OpenAI GPT to process thousands of daily RSS feeds, dynamically matching and scoring data against enterprise prospect databases, reducing manual review time by 80% and enabling real-time alerts.",
+      "Full-stack work on AlmaConnect's products in Ruby on Rails, React, MongoDB and Elasticsearch: AI-agent publishing, a natural-language reporting interface, LLM-based news matching and high-throughput Rails/Sidekiq pipelines.",
     achievements: [
-      "Architected and optimized distributed data pipelines and background job systems handling 100+ tasks via MongoDB and Elasticsearch.",
-      "Executed database indexing strategies that accelerated system throughput by 60% and cut query latency by 40%.",
-      "Developed scalable ETL workflows integrating AWS S3 for multi-step CSV/Excel data ingestion, eliminating 80% of manual data entry while instrumenting Mixpanel to capture critical user behavior analytics.",
-      "Collaborated directly with enterprise client institutes to understand legacy constraints and integration needs, building custom, responsive networking platforms from scratch to modernize their digital infrastructure."
+      "Architected and built an AI-agent publishing system with publishing rules and autonomous agents that post 40K+ news articles a month, bringing manual review down by 82%, secured by scoped-token auth, duplicate-safe runs, preflight checks and audit trails.",
+      "Engineered AI Reports, a natural-language interface (NLI) helping users segment 18M+ LinkedIn prospect profiles; rebuilt it end to end for a second TypeScript/PostgreSQL product and cut token usage by 45% using schema-driven prompts and caching.",
+      "Developed and scaled LLM-based automation that processes 900K+ RSS feeds a day, scoring 1.6M+ daily article matches against enterprise prospect databases.",
+      "Optimized high-throughput Rails/Sidekiq pipelines over 28M+ prospect records in MongoDB and Elasticsearch: redesigned newsfeed loading around preload services, precomputed prospect metrics via a zero-downtime migration, and unified aggregations into one query layer.",
+      "Built an app-wide user activity tracker: audit logging that captures core-record changes, and Mixpanel integration for product analytics.",
     ],
-    tech: ["RoR", "ReactJS", "Elasticsearch", "MongoDB"],
+    tech: [
+      "Ruby on Rails",
+      "React",
+      "MongoDB",
+      "Elasticsearch",
+      "Sidekiq",
+      "OpenAI API",
+      "TypeScript",
+      "PostgreSQL",
+      "Mixpanel",
+    ],
     type: "fulltime",
+    details: [
+      "Joined AlmaConnect in January 2025 as a software engineering intern and became a full-time Software Engineer in August 2025.",
+      "Products he works on: AlmaConnect News (almaconnect.news), a B2B news-intelligence product that matches news to a client's prospects and sends alerts and ready-to-share posts to their teams; the AlmaConnect alumni networking app; a second product built on TypeScript and PostgreSQL; a Chrome-extension scraper; and a React Native mobile app.",
+      "Day-to-day stack: a Ruby on Rails API, React, MongoDB (Mongoid), Elasticsearch (Searchkick), Sidekiq with Redis, AWS S3, the OpenAI API and Mixpanel.",
+      "Has merged 343 pull requests across 8 repositories; about 70% of his commits are backend work.",
+      "AI-agent publishing: built the Publisher Agent API from scratch. It is a scoped-token API that lets an AI agent review a team's matched articles and publish or retract posts, with frozen time windows, duplicate guards, preflight checks, audit logs, snapshots, and limits on concurrency and page size. He also built the auto-publish rules behind it: a weekday window, a per-prospect daily cap and score thresholds, backed by a partial compound index.",
+      "AI Reports: turns a plain-English question into Elasticsearch directory filters using the OpenAI API. He extended the filter service behind it, moved report logic into its own service, ran requests in parallel, let the AI trigger exports, and cut the prompt from about 4K to 2.2K tokens with a schema-driven prompt and prompt caching. He then ported it end to end to the TypeScript/PostgreSQL product, where most of the roughly 8K-line change was tests.",
+      "Performance: fixed N+1 queries in the newsfeed with preload services, removed full-collection scans, added a counters collection for prospect metrics with compound and partial indexes, wrote a shared aggregation builder, and split the prospect code into five services.",
+      "Prospect import: rebuilt CSV/Excel import with Excel support, faster parsing (reading headers only, downloading once, parsing in the browser) and a dry-run preview job that works in 5,000-row batches, counts new, updated and problem rows, and uploads a problems CSV to S3.",
+      "Contact-email enrichment: moved it to Apollo.io with email verification and API-usage tracking, and brought back Sidekiq throttling, now used by 14 job classes.",
+      "Alerts and monitoring: daily SEC-filing email alerts with company-name normalisation and entity detection; a weekly Slack alert when shareable articles from the top 2,000 RSS sources drop by 30% or more; a daily alert for unscheduled news queries; and change history for records.",
+      "Data APIs: built an ops data API with JWT auth, an operating-hours gate and 429 responses above a concurrency limit, and hardened an internal data API with stored-data-only reads and field whitelists across 97 models.",
+      "Also: security-hardening fixes (access checks, signed email links, input escaping, dependency CVE patches); a second Mixpanel project with session replay and about 41 server-side events, moving tracking from the frontend to the backend; a technical docs site with 60 flow pages; and upgrading the React Native app from 0.73 to 0.86 to get it back on the Play Store.",
+    ],
   },
   {
     id: "concept-infoway-2024",
@@ -29,13 +54,14 @@ export const experiences: Experience[] = [
     endDate: "Jul 2024",
     location: "Ahmedabad, India",
     description:
-      "Built and integrated robust frontend components for React-based enterprise applications, ensuring rapid prototyping and seamless application state management.",
+      "Summer internship building React features for enterprise web apps.",
     achievements: [
-      "Built and integrated robust frontend components for React-based enterprise applications.",
-      "Conducted extensive unit testing using Jest to maintain production-grade reliability.",
-      "Optimized core web performance metrics guided by Lighthouse audits."
+      "Built React features for enterprise web apps with Jest unit tests, and improved Core Web Vitals scores using Lighthouse audits.",
     ],
-    tech: ["ReactJS", "Jest", "Lighthouse"],
+    tech: ["React", "Jest", "Lighthouse"],
     type: "internship",
-  }
+    details: [
+      "Official title: Trainee – React JS Developer, 23 May – 11 Jul 2024.",
+    ],
+  },
 ];

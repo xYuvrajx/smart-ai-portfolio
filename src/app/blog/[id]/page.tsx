@@ -207,8 +207,8 @@ export default async function BlogPost({
                       {postData.author}
                     </h4>
                     <p className="text-sm text-terminal-muted mt-1">
-                      Full Stack Developer & AI Engineer exploring the
-                      intersections of code and creativity.
+                      {personalInfo.title} writing about software, developer
+                      tools and the web.
                     </p>
                   </div>
                 </div>
