@@ -270,6 +270,7 @@ export default function AgentChat({ open, onClose }: AgentChatProps) {
                   key={message.id}
                   role={message.role as "user" | "assistant"}
                   content={message.content}
+                  annotations={message.annotations}
                 />
               ))}
 

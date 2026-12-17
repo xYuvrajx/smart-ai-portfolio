@@ -136,8 +136,10 @@ export async function runChain(opts: {
   limits?: ChainLimits;
   now?: () => number;
   log?: (line: string) => void;
+  /** Called once, right after the first text goes out: which model is answering. */
+  onAnswering?: (info: { modelId: string; firstWordMs: number }) => void;
 }): Promise<ChainResult> {
-  const { attempt, emit, cooldowns, models = MODELS, limits = LIMITS, now = Date.now, log = () => {} } = opts;
+  const { attempt, emit, cooldowns, models = MODELS, limits = LIMITS, now = Date.now, log = () => {}, onAnswering } = opts;
   const start = now();
   // Models not cooling down, in priority order.
   let queue = models.filter((m) => (cooldowns.get(m.id)?.until ?? 0) <= start);
@@ -182,12 +184,14 @@ export async function runChain(opts: {
     try {
       for await (const text of attempt(model, abort.signal)) {
         if (!text) continue;
-        if (!started) {
+        const first = !started;
+        if (first) {
           clearTimeout(timer);
           started = true;
           log(`✅ [chat] "${model.id}" first text after ${now() - t0} ms (${now() - start} ms since request)`);
         }
         emit(text);
+        if (first) onAnswering?.({ modelId: model.id, firstWordMs: now() - start });
       }
       if (!started) throw abort.signal.aborted ? abort.signal.reason : new Error('empty response');
       cooldowns.delete(model.id);

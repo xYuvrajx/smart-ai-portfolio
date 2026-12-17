@@ -64,6 +64,9 @@ function streamWithFallback(system: string, messages: unknown) {
         emit: (text) => controller.enqueue(encoder.encode(formatDataStreamPart('text', text))),
         cooldowns,
         log: (line) => console.log(line),
+        // Tell the client which model answered, so it can show it under the reply.
+        onAnswering: ({ modelId, firstWordMs }) =>
+          controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [{ model: modelId, firstWordMs }]))),
       });
       if (!result.ok) {
         // If every model failed before answering and any hit a quota, say so;
