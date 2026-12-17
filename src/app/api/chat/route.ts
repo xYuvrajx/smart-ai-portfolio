@@ -65,14 +65,13 @@ function streamWithFallback(system: string, messages: unknown) {
         cooldowns,
         log: (line) => console.log(line),
       });
-      // For debugging only (not shown in the chat UI): which model answered, the
-      // whole chain's time to the first word and to the end of the stream, and
-      // what every model did. Sent at the end of the response stream as a message
-      // annotation (the "8:" line; DevTools > Network > api/chat).
+      // For debugging only (not shown in the chat UI): the whole chain's time to
+      // the first word and in total, and what every model did (the last line is
+      // the model that answered). Sent at the end of the response stream as a
+      // message annotation (the "8:" line; DevTools > Network > api/chat).
       const debug = {
-        model: result.ok ? result.modelId : null,
         firstWord: result.ok ? sec(result.firstWordMs) : null,
-        streamDone: sec(result.totalMs),
+        total: sec(result.totalMs),
         chain: result.steps.map(describeStep),
       };
       controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [debug])));

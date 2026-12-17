@@ -97,11 +97,12 @@ AI Studio "Rate Limit" page.
 
 Each `/api/chat` response ends with a message annotation (the `8:` line; see
 DevTools > Network > `api/chat` > Response) that the chat UI doesn't show.
-`firstWord` and `streamDone` are measured from the start of the request, across
-the whole chain; the times in each model's line are that model's own:
+`firstWord` and `total` are measured from the start of the request, across the
+whole chain; each model's line has that model's own times, and the last line is
+the model that answered:
 
 ```
-8:[{"model":"gemini-3.1-flash-lite","firstWord":"1.4s","streamDone":"2.6s","chain":[
+8:[{"firstWord":"1.4s","total":"2.6s","chain":[
   "gemini-4-hydrogen: 429 daily-quota after 0.3s",
   "gemini-3.8-flash: skipped (daily-quota, 1070 min left)",
   "gemini-3.7-flash: skipped (no time left)",
