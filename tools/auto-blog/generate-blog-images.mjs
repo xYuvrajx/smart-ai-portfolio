@@ -1,17 +1,16 @@
 // Generates blog cover images and saves them to public/images/blogs/<postId>.<ext>
 //
-// Provider chain (each tried twice before falling back):
-//   1. Cloudflare Workers AI — flux-2-dev   (FREE plan, ~5K neurons per max-quality cover)
-//   2. Cloudflare Workers AI — flux-1-schnell (fast, lower fidelity)
-// If both fail (e.g. the daily neuron quota is used up), the existing cover is kept
-// untouched; draw one with tools/auto-blog/cover-kit instead.
-// (Gemini was dropped: the free-tier key cannot generate images at all — verified
-//  400 "paid plans only" for Imagen, 429 quota limit:0 for Gemini image models.)
+// Model: FLUX (flux-2-dev) on Cloudflare Workers AI, free plan, ~5K neurons per cover
+// (~2 covers/day). Each cover is tried twice; if both fail (usually the daily quota),
+// nothing is written and the existing cover stays as it is.
 //
-// Hand-tuned prompts in PROMPT_OVERRIDES give by far the best covers: describe one
-// concrete physical scene that tells the post's story (objects interacting, a sense
-// of scale, often a tiny human figure), not abstract symbols. Posts without an
-// override fall back to a prompt derived from their frontmatter.
+// Prompts: a hand-written scene per post in PROMPT_OVERRIDES, plus the shared STYLE.
+// What works (the seatbelt cover is the reference): one clever visual metaphor made
+// of 2-3 everyday objects, one of them breaking, shot like a clean studio product
+// render (dark seamless floor, soft reflection, lots of empty space, glass, neon
+// edges and brushed silver). Avoid "epic/cinematic/colossal/explosion" wording and
+// busy scenes: FLUX turns those into cluttered fantasy posters. Posts without an
+// override get a prompt built from their title, description and category.
 //
 // Usage:
 //   node tools/auto-blog/generate-blog-images.mjs                # all posts missing a cover
@@ -54,10 +53,6 @@ const CF_TOKEN = (ENV.CLOUDFLARE_API_TOKEN || "").trim();
 // 10K/day free plan. All overridable via env (e.g. BLOG_IMG_WIDTH=1600) to spend
 // more budget on a sharper image — bump resolution, never guidance.
 const CF_MODEL = "@cf/black-forest-labs/flux-2-dev";
-// Fallback model used only when flux-2-dev fails (e.g. Cloudflare outage). flux-1-schnell
-// is a fast distilled model: JSON body, steps capped at 8, no negative_prompt/guidance.
-// Lower fidelity, but it honors 16:9 width/height and stays on-brand.
-const SCHNELL_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const IMG_WIDTH = Number(process.env.BLOG_IMG_WIDTH) || 1280;
 const IMG_HEIGHT = Number(process.env.BLOG_IMG_HEIGHT) || 720;
 const IMG_STEPS = Number(process.env.BLOG_IMG_STEPS) || 50;
@@ -114,38 +109,6 @@ function requestMultipart(urlStr, fields, timeoutMs = 180000) {
   });
 }
 
-// JSON POST helper (flux-1-schnell takes a JSON body, not multipart).
-function requestJson(urlStr, body, timeoutMs = 180000) {
-  return new Promise((resolve, reject) => {
-    const url = new URL(urlStr);
-    const payload = Buffer.from(JSON.stringify(body), "utf8");
-    const req = https.request(
-      {
-        method: "POST",
-        hostname: url.hostname,
-        path: url.pathname + url.search,
-        headers: {
-          Authorization: `Bearer ${CF_TOKEN}`,
-          "Content-Type": "application/json",
-          "Content-Length": payload.length,
-        },
-        timeout: timeoutMs,
-      },
-      (res) => {
-        const chunks = [];
-        res.on("data", (d) => chunks.push(d));
-        res.on("end", () =>
-          resolve({ status: res.statusCode, ct: res.headers["content-type"] || "", buf: Buffer.concat(chunks) }),
-        );
-      },
-    );
-    req.on("error", reject);
-    req.on("timeout", () => req.destroy(new Error("request timeout")));
-    req.write(payload);
-    req.end();
-  });
-}
-
 // ---- prompt building -------------------------------------------------------
 const STYLE =
   ", modern editorial tech illustration, dark charcoal background, neon emerald-green and cyan accent lighting, subtle grid and circuit motifs, cinematic depth and glow, highly detailed, widescreen 16:9 composition. IMPORTANT: contains absolutely no text, no words, no letters, no numbers, no captions, no labels, no UI text, no logos, no watermark, no signage of any kind — purely abstract glowing shapes and light";
@@ -156,13 +119,13 @@ const PROMPT_OVERRIDES = {
     "A luminous abstract browser window frame at the center with glowing data streams flowing autonomously through it like an agent in motion, a translucent shield and padlock of light fractured and breaking apart at one edge to signal a security gap, an unbuckled glowing seatbelt-like strap of light trailing loose across the frame, visual tension between smooth automation and exposed risk" +
     STYLE,
   "the-riemann-hypothesis-might-be-solved-nobody-understands-the-proof":
-    "A colossal monolith shaped like a giant checkmark, made of polished golden glass, towering over a dark reflective floor; its surface is densely etched with millions of microscopic glowing emerald lines like an endless wall of machine-written proof; a single vertical beam of emerald light pierces straight through it with small luminous pearl-like orbs strung along the beam; at its base a lone tiny human silhouette looks up at it, dwarfed by its scale and unable to read it; volumetric mist, dramatic rim lighting, awe and mystery" +
+    "A sealed cube of frosted glass resting on a dark seamless studio floor, a glowing emerald checkmark inside it visible only as a soft blur through the frost, a silver magnifying glass lying beside the cube, cyan neon edge light on the glass, soft reflection on the floor, lots of empty dark space, minimal premium 3D product render" +
     STYLE,
   "6-3-billion-gone-in-20-minutes":
-    "A massive circular steel bank vault door blasted open in a dark futuristic vault hall, a torrent of thousands of plain unmarked glowing golden coins pouring out through the opening and streaming away into the darkness like a river of light with motion blur, a translucent holographic stopwatch ring hovering above with its hand sweeping fast, sparks and metal debris in the air, cool cyan rim light on the brushed steel and a warm orange glow spilling from inside the vault, cinematic low angle, sense of speed and loss" +
+    "A sleek glass hourglass standing on a dark seamless studio floor, filled not with sand but with tiny glowing silver coins, its lower bulb cracked open with coins spilling out across the floor and fading into the dark, a few glass shards suspended mid-air to one side, emerald and cyan neon edge light on the glass, soft reflection on the floor, lots of empty dark space, minimal premium 3D product render" +
     STYLE,
   "an-ai-says-the-equations-of-water-can-break":
-    "A swirling vortex of luminous water and light spiralling into a single blinding white-hot point where the fluid tears apart into shards of glowing droplets, as if the laws of physics are breaking at the center; elegant streamlines of cyan and emerald liquid curling around it, splashes frozen mid-air, deep dark ocean-blue background, macro photography feel, awe and tension" +
+    "A single large drop of water frozen in mid-air above a dark seamless studio floor, perfectly clear like glass, with a crack running through it and a few shards breaking off one side, a faint emerald neon wireframe grid on the floor beneath, cyan rim light, soft reflection, lots of empty dark space, minimal premium 3D product render" +
     STYLE,
   "rise-of-ai-agents":
     "A glowing humanoid AI assistant formed from light and flowing data, working autonomously at a futuristic command terminal surrounded by floating holographic panels, with interconnected luminous nodes representing many autonomous agents collaborating" +
@@ -241,51 +204,16 @@ function extractImage(r) {
 
 async function genCloudflare(prompt) {
   const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${CF_MODEL}`;
-  // Max-quality fields first. The model's input schema isn't published, so if the
-  // extra quality knobs (negative_prompt/guidance) are rejected with a 400, fall
-  // back to the proven-safe field set rather than losing the cover. A 400 costs no
-  // neurons, so this retry is free insurance — never a wasted generation.
-  const full = {
+  const r = await requestMultipart(url, {
     prompt,
     negative_prompt: NEGATIVE_PROMPT,
     width: String(IMG_WIDTH),
     height: String(IMG_HEIGHT),
     steps: String(IMG_STEPS),
     guidance: String(IMG_GUIDANCE),
-  };
-  const safe = { prompt, width: String(IMG_WIDTH), height: String(IMG_HEIGHT), steps: "30" };
-
-  let r = await requestMultipart(url, full);
-  if (r.status === 400) {
-    console.log(`  (quality params rejected: ${r.buf.toString("utf8").slice(0, 120)} — retrying with safe params)`);
-    r = await requestMultipart(url, safe);
-  }
-  if (r.status !== 200) throw new Error(`HTTP ${r.status}: ${r.buf.toString("utf8").slice(0, 200)}`);
-  return extractImage(r);
-}
-
-async function genCloudflareSchnell(prompt) {
-  const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${SCHNELL_MODEL}`;
-  // schnell caps steps at 8 and ignores guidance/negative_prompt; it does honor 16:9 w/h.
-  const r = await requestJson(url, {
-    prompt,
-    width: IMG_WIDTH,
-    height: IMG_HEIGHT,
-    steps: Math.min(8, IMG_STEPS),
   });
   if (r.status !== 200) throw new Error(`HTTP ${r.status}: ${r.buf.toString("utf8").slice(0, 200)}`);
   return extractImage(r);
-}
-
-function buildProviders() {
-  const list = [];
-  if (CF_ACCOUNT && CF_TOKEN) {
-    list.push({ label: `cloudflare:${CF_MODEL.split("/").pop()}`, gen: (p) => genCloudflare(p) });
-    list.push({ label: `cloudflare:${SCHNELL_MODEL.split("/").pop()}`, gen: (p) => genCloudflareSchnell(p) });
-  } else {
-    console.log("• Cloudflare not configured (set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN in .env.local) — will use local fallback.");
-  }
-  return list;
 }
 
 // ---- main ------------------------------------------------------------------
@@ -294,21 +222,20 @@ function existingCover(id) {
     const f = path.join(OUT_DIR, `${id}.${ext}`);
     if (fs.existsSync(f)) return f;
   }
-  // legacy location used by the original template posts
-  const legacy = path.join(ROOT, "public", "images", `${id}.png`);
-  if (fs.existsSync(legacy)) return legacy;
   return null;
 }
 
 async function main() {
+  if (!CF_ACCOUNT || !CF_TOKEN) {
+    console.error("Cloudflare is not configured: set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in .env.local.");
+    process.exit(1);
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const argv = process.argv.slice(2);
   const force = argv.includes("--force");
   const ids = argv.filter((a) => !a.startsWith("--"));
   const targets = ids.length ? ids : allPostSlugs();
-
-  const providers = buildProviders();
-  console.log(`Providers in order: ${providers.map((p) => p.label).join(" -> ") || "(none — will use local fallback)"}\n`);
+  const label = CF_MODEL.split("/").pop();
 
   const failed = [];
   for (const id of targets) {
@@ -323,30 +250,25 @@ async function main() {
     console.log(`\n=== ${id} ===`);
     const prompt = promptFor(id);
     let saved = false;
-    for (const prov of providers) {
-      for (let attempt = 1; attempt <= 2 && !saved; attempt++) {
-        try {
-          const buf = await prov.gen(prompt);
-          const ext = detectExt(buf);
-          // remove any stale cover with a different extension first
-          for (const e of COVER_EXTS) fs.rmSync(path.join(OUT_DIR, `${id}.${e}`), { force: true });
-          const out = path.join(OUT_DIR, `${id}.${ext}`);
-          fs.writeFileSync(out, buf);
-          console.log(`  OK via ${prov.label} (attempt ${attempt}) -> public/images/blogs/${id}.${ext} [${(buf.length / 1024).toFixed(0)} KB]`);
-          saved = true;
-        } catch (e) {
-          console.log(`  attempt ${attempt} via ${prov.label} failed: ${e.message}`);
-        }
+    for (let attempt = 1; attempt <= 2 && !saved; attempt++) {
+      try {
+        const buf = await genCloudflare(prompt);
+        const ext = detectExt(buf);
+        // remove any stale cover with a different extension first
+        for (const e of COVER_EXTS) fs.rmSync(path.join(OUT_DIR, `${id}.${e}`), { force: true });
+        fs.writeFileSync(path.join(OUT_DIR, `${id}.${ext}`), buf);
+        console.log(`  OK via ${label} (attempt ${attempt}) -> public/images/blogs/${id}.${ext} [${(buf.length / 1024).toFixed(0)} KB]`);
+        saved = true;
+      } catch (e) {
+        console.log(`  attempt ${attempt} via ${label} failed: ${e.message}`);
       }
-      if (saved) break;
-      console.log(`  ${prov.label} failed twice; trying next provider…`);
     }
     if (!saved) failed.push(id);
   }
 
   // Nothing is overwritten on failure: existing covers stay as they are.
   if (failed.length) {
-    console.log(`\n--- no cover generated for: ${failed.join(", ")} (existing covers kept). If the daily quota is used up, try again tomorrow or draw one with tools/auto-blog/cover-kit. ---`);
+    console.log(`\n--- no cover generated for: ${failed.join(", ")} (existing covers kept). If the daily quota is used up, try again tomorrow. ---`);
   }
 
   console.log("\nDone.");

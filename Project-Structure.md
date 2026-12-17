@@ -24,7 +24,6 @@ smart-ai-portfolio/
 │   └── auto-blog/                 # /auto-blog skill tooling
 │       ├── blog-skill.mjs         # research → draft → publish/reject pipeline
 │       ├── generate-blog-images.mjs   # FLUX blog covers via Cloudflare Workers AI
-│       ├── cover-kit/             # canvas fallback for blog covers (kit.js, scenes.js, render.html)
 │       └── .last-run.json
 └── src/
     ├── app/                       # Next.js App Router
