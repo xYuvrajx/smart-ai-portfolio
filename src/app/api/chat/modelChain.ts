@@ -200,11 +200,15 @@ export async function runChain(opts: {
   const { attempt, emit, cooldowns, models = MODELS, limits = LIMITS, now = Date.now, log = () => {} } = opts;
   const start = now();
   const steps: ChainStep[] = [];
-  // Steps are listed in priority order, so the trace reads like the chain.
+  // Steps are listed in priority order, so the trace reads like the chain. When
+  // a model answered, models after it are left out, so the answering model is
+  // always the last line.
   const order = (id: string) => models.findIndex((m) => m.id === id);
   const done = (r: ChainOutcome): ChainResult => ({
     ...r,
-    steps: [...steps].sort((a, b) => order(a.model) - order(b.model)),
+    steps: [...steps]
+      .filter((st) => !r.ok || order(st.model) <= order(r.modelId))
+      .sort((a, b) => order(a.model) - order(b.model)),
     totalMs: now() - start,
   });
 
