@@ -1,40 +1,10 @@
 import { streamText, formatDataStreamPart } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { aiConfig } from '@/config';
+import { MODELS, runChain, type ChainModel, type Cooldowns } from './modelChain';
 import { buildSystemPrompt, getBlogContext, getProjectsContext, getExperienceContext, getEducationContext, getHireContext } from './agentPrompt';
 
-// Fallback chain, benchmarked on this key with the real system prompt
-// (2026-12-17, see docs/gemini-models.md). Ordered for answer quality first,
-// within a time limit: the bigger Flash models give fuller answers but have
-// small free quotas and are often overloaded, so the Flash-Lite models (500
-// requests/day each) back them up. Any error before the first text (quota,
-// overload, timeout) moves straight on to the next model.
-//
-// `thinking` caps how long each model reasons first: Gemini 2.5/3.x models think
-// by default, which can delay the first token by 30 s or more. 3.8 Flash doesn't
-// accept "minimal".
-type ThinkingConfig = { thinkingLevel: 'minimal' | 'low' } | { thinkingBudget: number };
-
-const MODELS: { id: string; thinking: ThinkingConfig }[] = [
-  // Best answers; ~4 s to first text when not overloaded; 5/min, 20/day.
-  { id: 'gemini-3.8-flash', thinking: { thinkingLevel: 'low' } },
-  // Fuller answers at ~1.3 s; 5/min, 20/day.
-  { id: 'gemini-3-flash-preview', thinking: { thinkingLevel: 'minimal' } },
-  // ~1.2 s; the most free quota (15/min, 500/day).
-  { id: 'gemini-3.1-flash-lite', thinking: { thinkingLevel: 'minimal' } },
-  // Separate 15/min, 500/day pool; ~4.5 s.
-  { id: 'gemini-3.5-flash-lite', thinking: { thinkingLevel: 'minimal' } },
-  { id: 'gemini-2.5-flash', thinking: { thinkingBudget: 0 } },
-];
-
-// A model that hasn't sent any text by now is skipped.
-const FIRST_TEXT_TIMEOUT_MS = 6_000;
-
-// After a model fails (quota, overload, too slow), skip it for a while so every
-// message doesn't pay the same wait again. Kept in memory per server instance.
-const COOLDOWN_MS = { quota: 10 * 60_000, other: 2 * 60_000 };
-const cooldownUntil = new Map<string, number>();
-
+// The model order, wait limits and per-error cooldowns live in modelChain.ts.
 const thinkingByModel = new Map(MODELS.map((m) => [m.id, m.thinking]));
 
 // The installed @ai-sdk/google (1.0) has no thinking option, so the setting is
@@ -64,80 +34,43 @@ const EASTER_EGGS = aiConfig.easterEggs;
 const RATE_LIMIT_MESSAGE = "I'm getting a lot of requests right now — please try again in a few seconds.";
 const GENERIC_MESSAGE = "Something went wrong on my end. Please try again in a moment.";
 
-function isQuotaError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /quota|rate.?limit|exceeded|429/i.test(message);
-}
+// Models that failed recently are skipped on later messages (until the daily
+// quota resets, or for a short while after other errors; see modelChain.ts).
+// Kept in memory per server instance.
+const cooldowns: Cooldowns = new Map();
 
-function friendlyError(error: unknown): string {
-  return isQuotaError(error) ? RATE_LIMIT_MESSAGE : GENERIC_MESSAGE;
-}
-
-// Stream the first model that responds. Before any text is sent, every failure
-// (quota, "high demand" overload, no text within FIRST_TEXT_TIMEOUT_MS) moves on
-// to the next model at once and puts the failed model on a short cooldown:
-// retrying an overloaded model is what used to make replies take 30-50 s. Once a
-// model has produced text we can't switch, so we end gracefully.
+// Streams the reply from the first model in the chain that answers in time.
 function streamWithFallback(system: string, messages: unknown) {
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     async start(controller) {
-      let lastError: unknown;
-      let sawQuota = false;
-      // Models not cooling down, in order; if all are, try them all anyway.
-      const now = Date.now();
-      const ready = MODELS.filter((m) => (cooldownUntil.get(m.id) ?? 0) <= now);
-      for (const { id: modelId } of ready.length > 0 ? ready : MODELS) {
-        const abort = new AbortController();
-        const timer = setTimeout(
-          () => abort.abort(new Error(`no text within ${FIRST_TEXT_TIMEOUT_MS} ms`)),
-          FIRST_TEXT_TIMEOUT_MS,
-        );
-        // maxRetries: 0 — failures go to the next model instead of the SDK's retries.
+      const attempt = async function* (model: ChainModel, signal: AbortSignal) {
+        // maxRetries: 0 — a failure moves to the next model instead of the SDK's retries.
         const result = streamText({
-          model: google(modelId),
+          model: google(model.id),
           system,
           messages: messages as never,
           maxRetries: 0,
-          abortSignal: abort.signal,
+          abortSignal: signal,
         });
-        let started = false;
-        try {
-          for await (const part of result.fullStream) {
-            if (part.type === 'error') throw part.error;
-            if (part.type === 'text-delta') {
-              if (!started) clearTimeout(timer);
-              controller.enqueue(encoder.encode(formatDataStreamPart('text', part.textDelta)));
-              started = true;
-            }
-          }
-          if (!started) throw abort.signal.reason ?? new Error('empty response');
-          controller.close();
-          cooldownUntil.delete(modelId);
-          console.log(`✅ [chat] model "${modelId}" streamed successfully`);
-          return;
-        } catch (err) {
-          const error = abort.signal.aborted && !started ? abort.signal.reason : err;
-          lastError = error;
-          console.error(`❌ [chat] model "${modelId}" failed:`, error instanceof Error ? error.message : error);
-          if (started) {
-            // Already streamed partial output — can't switch models now.
-            controller.enqueue(encoder.encode(formatDataStreamPart('error', friendlyError(error))));
-            controller.close();
-            return;
-          }
-          const quota = isQuotaError(error);
-          if (quota) sawQuota = true;
-          cooldownUntil.set(modelId, Date.now() + (quota ? COOLDOWN_MS.quota : COOLDOWN_MS.other));
-        } finally {
-          clearTimeout(timer);
+        for await (const part of result.fullStream) {
+          if (part.type === 'error') throw part.error;
+          if (part.type === 'text-delta') yield part.textDelta;
         }
+      };
+
+      const result = await runChain({
+        attempt,
+        emit: (text) => controller.enqueue(encoder.encode(formatDataStreamPart('text', text))),
+        cooldowns,
+        log: (line) => console.log(line),
+      });
+      if (!result.ok) {
+        // If every model failed before answering and any hit a quota, say so;
+        // otherwise (including a reply that broke partway) use the generic message.
+        const message = !result.midStream && result.sawQuota ? RATE_LIMIT_MESSAGE : GENERIC_MESSAGE;
+        controller.enqueue(encoder.encode(formatDataStreamPart('error', message)));
       }
-      // Every model failed before producing output. Exhausting the whole chain
-      // almost always means quota, so prefer the rate-limit message if any model
-      // hit quota; the generic message is the true last resort.
-      const message = sawQuota ? RATE_LIMIT_MESSAGE : friendlyError(lastError);
-      controller.enqueue(encoder.encode(formatDataStreamPart('error', message)));
       controller.close();
     },
   });

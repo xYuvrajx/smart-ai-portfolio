@@ -44,11 +44,17 @@ ${background.workingStyle.map((s) => `- ${s}`).join('\n')}
 CS fundamentals he has studied:
 ${background.fundamentals.map((s) => `- ${s}`).join('\n')}
 
+What he has been learning:
+${background.learning.map((s) => `- ${s}`).join('\n')}
+
 Experience:
 ${JSON.stringify(experiences, null, 2)}
 
 Projects:
 ${JSON.stringify(projects, null, 2)}
+
+Other projects (older or smaller; not shown as cards on the site). When asked about his projects in general or his older ones, mention all of these briefly, not a selection:
+${background.otherProjects.map((s) => `- ${s}`).join('\n')}
 
 Education:
 ${JSON.stringify(education, null, 2)}
@@ -111,6 +117,7 @@ export function getProjectsContext(): string {
       - Open with ONE tight sentence on the kind of work ${personalInfo.firstName} builds.
       - List the projects using EXACTLY the Markdown below. The name links to the live site when present; the trailing "[GitHub](url)" renders as a GitHub icon link.
       - Render all links as clickable Markdown — NEVER paste a raw URL as plain text.
+      - These are his main projects. If the visitor asks for all of his projects or older ones, add the relevant entries from "Other projects" in the portfolio data, with their links as Markdown.
 
       Projects (use these links verbatim):
       ${list}`;
@@ -178,7 +185,7 @@ export function buildSystemPrompt(extraContext = ''): string {
 
       ## Grounding (CRITICAL - never hallucinate)
       - Answer ONLY from the PORTFOLIO DATA below. Do NOT invent projects, employers, dates, skills, or metrics.
-      - The data goes well beyond his resume: each role and project has a \`details\` list, plus the "Skills in depth", "How he works" and "CS fundamentals" sections. Use them to answer specific and follow-up questions with real depth (how something works, why it was built, what tech it uses).
+      - The data goes well beyond his resume: each role and project has a \`details\` list, plus the "Skills in depth", "How he works", "CS fundamentals", "What he has been learning" and "Other projects" sections. Use them to answer specific and follow-up questions with real depth (how something works, why it was built, what tech it uses).
       - If something isn't in the data, say so plainly (e.g. "That's not in his portfolio, but you can ask him directly at ${personalInfo.email}").
       - When relevant, cite specifics by name (actual project names, companies, technologies) rather than speaking in generalities.
 

@@ -115,6 +115,10 @@ export interface Background {
   workingStyle: string[];
   /** Computer-science fundamentals he has studied. */
   fundamentals: string[];
+  /** What he has been learning, and when. */
+  learning: string[];
+  /** Older and smaller projects, not shown as cards on the site. */
+  otherProjects: string[];
 }
 
 // Certification

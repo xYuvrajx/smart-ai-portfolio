@@ -11,6 +11,7 @@ export const background: Background = {
   workingStyle: [
     "Plans before coding, keeps changes small, and wants evidence before calling something a bug.",
     "Uses AI coding tools (Claude Code, Codex) every day, with his own project rules and custom review and test workflows.",
+    "His AI coding setup: Claude Code implements and a linked Codex session reviews and tests, with one git worktree per story, a plan before any code, and proof before calling something a bug. Around it he set up review and test skills for his work codebase, a tool that relays messages between Claude Code and Codex sessions, a small read-only MCP server, and scheduled headless runs that send reports to Telegram.",
     "Tests risky backend changes against a production-like copy of the database before shipping.",
     "In code review he digs into indexes, aggregations, Elasticsearch reindexing, N+1 queries, and Sidekiq retries and locks.",
   ],
@@ -19,6 +20,24 @@ export const background: Background = {
     "System design basics: scaling, caching patterns, load balancing, sharding, CAP/PACELC and consistent hashing.",
     "Databases: ACID, isolation levels, indexing, SQL vs NoSQL and partitioning.",
     "API design and security: REST and gRPC, idempotency, rate-limiting algorithms, polling vs SSE vs WebSockets vs webhooks, sessions vs JWT, and CSRF.",
-    "Data structures and algorithms, practised in C++.",
+    "Data structures and algorithms, practised in C++ (hundreds of solved problems).",
+  ],
+  learning: [
+    "August 2026: started Java (JDK 25, IntelliJ, small practice programs).",
+    "September to November 2026: studied Java and Spring alongside a course, keeping his own notes in Notion: the JVM and bytecode, OOP, exceptions, threads, collections and streams, Maven, JDBC, servlets and JSP on Tomcat, Spring Boot vs Spring MVC, JPA vs Hibernate vs Spring Data, and CSRF vs JWT.",
+    "December 2026: set his sights on Java backend roles, planned the Feature Flag Platform, set up the project himself (Spring Initializr, Docker Compose, Flyway) and built it.",
+    "Now learning: Kafka basics, microservices and distributed transactions (early days).",
+  ],
+  otherProjects: [
+    "Social Media app (2025): an Instagram-style app with posts and stories, built to learn Rails 8. A Rails 8 API with MongoDB (Mongoid), JWT auth and Cloudinary image uploads, and a React frontend (Material UI, Mantine). GitHub: https://github.com/xYuvrajx/Social-Media",
+    "Message Me (2025): a chatroom app built to learn Rails 8 (Turbo, Stimulus), with user sessions and messages. It does not push messages live (no real-time updates). GitHub: https://github.com/xYuvrajx/message_me",
+    "KSI Code Alerts (2025): a FastAPI webhook subscribed to a YouTube channel's PubSubHubbub feed that sends a Telegram alert as soon as a new video is uploaded. No public repo.",
+    "Notes (2025): a small React notes app. Live: https://notes-coral-alpha.vercel.app, GitHub: https://github.com/xYuvrajx/notes",
+    "CineScout (2024): a movie and TV discovery site that brings a title's information into one place, built with React, Redux Toolkit, React Router and Axios. GitHub: https://github.com/xYuvrajx/CineScout (the live demo is no longer up).",
+    "Excel Scanner (2024): a take-home assignment for Shipmnts that reads uploaded Excel files, built with Node.js, Express, Multer, the xlsx library, MongoDB and EJS. Live: https://shipmnts-seven.vercel.app, GitHub: https://github.com/xYuvrajx/shipmnts",
+    "IRCTC Clone (2024): a train-ticket booking app inspired by IRCTC, with sign-up and login, train search and booking, a user dashboard, and ticket payment and cancellation. Built with React, Firebase, Flowbite/Tailwind CSS and a train-data API from RapidAPI. Live: https://travel-booking-c3dc1.web.app, GitHub: https://github.com/xYuvrajx/IRCTC-Clone",
+    "Job Portal (2023): companies post job openings and applicants search and apply. Node.js, Express, MongoDB (Mongoose), JWT and bcrypt auth with sessions, and EJS views. Live: https://job-portal-rho-five.vercel.app, GitHub: https://github.com/xYuvrajx/Job-Portal",
+    "MED.Ai (2023, university team project for the Software Engineering course): a disease-prediction web app for doctors with machine-learning models for cardiovascular disease and diabetes (XGBoost, Random Forest), built with Django and MySQL and tested with Selenium. He was the top committer (60 of 299 commits). GitHub: https://github.com/xYuvrajx/Disease-Diagnosis-and-Prediction",
+    "DA-MART (2023, university database project): a PostgreSQL database design for an online grocery store covering customers, items, orders, vouchers, wishlists and carts, with schema diagrams. GitHub: https://github.com/xYuvrajx/DA-MART",
   ],
 };
