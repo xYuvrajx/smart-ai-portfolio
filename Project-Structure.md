@@ -23,12 +23,14 @@ smart-ai-portfolio/
 ├── tools/
 │   └── auto-blog/                 # /auto-blog skill tooling
 │       ├── blog-skill.mjs         # research → draft → publish/reject pipeline
-│       ├── cover-kit/             # canvas renderer for blog cover images (kit.js, scenes.js, render.html)
+│       ├── generate-blog-images.mjs   # FLUX blog covers via Cloudflare Workers AI
+│       ├── cover-kit/             # canvas fallback for blog covers (kit.js, scenes.js, render.html)
 │       └── .last-run.json
 └── src/
     ├── app/                       # Next.js App Router
     │   ├── api/chat/              # Gemini chat endpoint
-    │   │   ├── route.ts           # Streaming, model fallback chain, thinking caps
+    │   │   ├── route.ts           # Streaming endpoint, thinking caps
+    │   │   ├── modelChain.ts      # Model order, wait limits, per-error cooldowns
     │   │   └── agentPrompt.ts     # System prompt + per-command context blocks
     │   ├── blog/
     │   │   ├── page.tsx           # Blog index

@@ -25,7 +25,7 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
 
 - **Structured context injection.** The portfolio data in `src/config/` (profile, skills, experience, projects, education, links, plus extra detail that isn't shown on the site) is written into the system prompt on every request, and the model answers only from that data. There is no retrieval step, vector database or embeddings.
 - **Slash commands** (`/skills`, `/projects`, `/experience`, `/education`, `/blog`, `/hire`) add a focused block of context or formatting rules for that answer. A few easter eggs reply without calling the model.
-- **Model fallback chain.** Replies stream from Google Gemini through the Vercel AI SDK. The route tries a chain of Gemini models, best answers first, and moves to the next one on any failure before the first word (rate limit, overload, error) or if a model sends nothing within 6 seconds. A model that just failed is skipped for a few minutes, and each model's thinking is capped, so answers usually start within a few seconds. Benchmarks and the current chain are in [`docs/gemini-models.md`](docs/gemini-models.md).
+- **Model fallback chain.** Replies stream from Google Gemini through the Vercel AI SDK. Models are tried in order of answer quality. An error that comes back fast (quota, rate limit, a quick overload) moves to the next model at once. The three best models are slower, so together they get 6 seconds to start answering; after that the route jumps to the fast models, each with its own short wait (2.5-5 seconds, set from its measured speed). A model that failed is skipped on later messages: until the daily quota resets (midnight Pacific) after a daily-quota error, or for a short while after other errors. Each model's thinking is capped. The order and limits are in `src/app/api/chat/modelChain.ts`; benchmarks are in [`docs/gemini-models.md`](docs/gemini-models.md).
 
 ## Tech stack
 
@@ -35,13 +35,14 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
 - **Icons and UI**: Lucide React icons, Radix UI primitives
 - **Blog**: React Markdown with GFM, Gray Matter frontmatter, React Syntax Highlighter, `reading-time`
 - **Hosting and analytics**: Vercel, Vercel Analytics
-- **Blog tooling**: `tools/auto-blog/` scripts for drafting, publishing and archiving posts, plus `cover-kit/`, a canvas renderer for the blog cover images
+- **Blog tooling**: `tools/auto-blog/` scripts for drafting, publishing and archiving posts; blog covers come from FLUX on Cloudflare Workers AI (`generate-blog-images.mjs`), with `cover-kit/` (a canvas renderer) as a no-quota fallback
 
 ## Prerequisites
 
 - Node.js 18.18 or later (required by Next.js 15.5)
 - npm
 - A [Google AI Studio](https://aistudio.google.com/app/apikey) API key for the chatbot
+- _(Optional)_ A Cloudflare account with Workers AI, only for generating blog cover images
 
 ## Quick start
 
@@ -60,6 +61,10 @@ The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in 
    ```bash
    # Required: Google Gemini powers the chatbot
    GOOGLE_GENERATIVE_AI_API_KEY=your-google-ai-key
+
+   # Optional: only for blog cover images (FLUX on Cloudflare Workers AI)
+   CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+   CLOUDFLARE_API_TOKEN=your-cloudflare-api-token
    ```
 
 4. **Start the dev server**
@@ -91,8 +96,10 @@ Icons for skills, tech badges, skill categories and social links are mapped in `
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Yes | Google Gemini API key for the chatbot |
+| `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare account ID for blog cover images |
+| `CLOUDFLARE_API_TOKEN` | No | Cloudflare Workers AI token for blog cover images |
 
-> This is a server-side variable. Do not prefix it with `NEXT_PUBLIC_`.
+> These are server-side variables. Do not prefix them with `NEXT_PUBLIC_`.
 
 ## Scripts
 
