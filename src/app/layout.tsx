@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(seoConfig.siteUrl),
   title: {
     template: `%s | ${personalInfo.fullName}`,
-    default: "Yuvraj . Smart Portfolio",
+    default: "Yuvraj · Smart Portfolio",
   },
   description: seoConfig.description,
   keywords: seoConfig.keywords,
