@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import typography from "@tailwindcss/typography";
+import plugin from "tailwindcss/plugin";
 
 /** @type {import('tailwindcss').Config} */
 const config: Config = {
@@ -263,7 +264,14 @@ const config: Config = {
       },
     },
   },
-  plugins: [typography],
+  plugins: [
+    typography,
+    // The AI chat is a floating panel only on screens both wide and tall enough
+    // for one. Phones, either way up, get it full screen.
+    plugin(({ addVariant }) => {
+      addVariant("chat-panel", "@media (min-width: 640px) and (min-height: 500px)");
+    }),
+  ],
 };
 
 export default config;

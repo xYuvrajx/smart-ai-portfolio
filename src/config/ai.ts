@@ -69,8 +69,17 @@ Welcome to ${personalInfo.firstName}'s portfolio. The rabbit hole goes deep - tr
   ping: `pong! 🏓 Latency: 0ms (${personalInfo.firstName}'s always ready)`,
 };
 
+// Starter questions shown in the empty chat. Each one is answered from the
+// portfolio data, so keep them to topics the data covers.
+const suggestedQuestions = [
+  `What does ${personalInfo.firstName} work on at AlmaConnect?`,
+  "How does his Payments Platform work?",
+  "What roles is he looking for?",
+];
+
 export const aiConfig: AIConfig = {
   slashCommands,
   easterEggs,
+  suggestedQuestions,
   systemPromptName: personalInfo.firstName,
 };

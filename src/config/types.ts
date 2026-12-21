@@ -169,6 +169,8 @@ export interface EasterEgg {
 export interface AIConfig {
   slashCommands: Record<string, SlashCommand>;
   easterEggs: Record<string, string>;
+  /** Starter questions shown as buttons in the empty chat. */
+  suggestedQuestions: string[];
   systemPromptName: string;
 }
 

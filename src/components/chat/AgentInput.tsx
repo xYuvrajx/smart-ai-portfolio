@@ -1,89 +1,99 @@
 "use client";
 
-import { SendHorizontal, Trash2 } from "lucide-react";
-import { useRef, useEffect } from "react";
+import { SendHorizontal, Square } from "lucide-react";
+import { useEffect, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
 interface AgentInputProps {
   value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
-  onClear: () => void;
+  onChange: (value: string) => void;
+  onSend: () => void;
+  onStop: () => void;
   isLoading: boolean;
-  autoFocus?: boolean;
+  inputRef: RefObject<HTMLTextAreaElement>;
 }
 
-export default function AgentInput({
-  value,
-  onChange,
-  onSubmit,
-  onClear,
-  isLoading,
-  autoFocus = false,
-}: AgentInputProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+/** Tallest the box grows before it scrolls: about five lines. */
+const MAX_INPUT_HEIGHT = 128;
 
+export default function AgentInput({ value, onChange, onSend, onStop, isLoading, inputRef }: AgentInputProps) {
+  const canSend = value.trim().length > 0 && !isLoading;
+
+  // Grow with the text instead of scrolling a single line.
   useEffect(() => {
-    if (autoFocus && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [autoFocus]);
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+  }, [value, inputRef]);
 
   return (
-    <form onSubmit={onSubmit} className="p-3 border-t border-white/5 bg-surface-elevated/50">
-      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-card-theme-border focus-within:border-terminal-green/30 transition-colors">
-        {/* Prompt indicator */}
-        <span className="text-terminal-green text-sm font-mono">$</span>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (canSend) onSend();
+      }}
+      // Bottom padding clears the home indicator when the page runs edge to edge.
+      className="flex-shrink-0 border-t border-card-theme-border bg-surface-elevated/50 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      <div className="flex items-end gap-2 rounded-xl border border-card-theme-border bg-foreground/5 py-1 pl-3 pr-1 transition-colors focus-within:border-terminal-green/40">
+        <span aria-hidden="true" className="self-start py-1.5 font-mono text-sm leading-6 text-terminal-green">
+          $
+        </span>
 
-        <input
+        {/* The input stays usable while a reply streams in: disabling it would
+            close the keyboard on phones. Only sending is blocked until it ends. */}
+        <textarea
           ref={inputRef}
-          type="text"
+          rows={1}
           value={value}
-          onChange={onChange}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter sends; Shift+Enter adds a line. Not while an IME is composing.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (canSend) onSend();
+            }
+          }}
           placeholder="Ask me anything..."
-          disabled={isLoading}
-          className="flex-1 bg-transparent border-none outline-none text-sm
-                     text-terminal-text placeholder:text-terminal-muted/50
-                     disabled:opacity-50"
+          aria-label="Ask Yuvraj's AI a question"
+          enterKeyHint="send"
+          maxLength={1000}
+          // 16px text on touch screens (any width, so a phone on its side
+          // too): iOS Safari zooms the whole page into any input with smaller
+          // text when it gets focus. 14px with a mouse or trackpad.
+          className="flex-1 min-w-0 resize-none bg-transparent py-1.5 text-base leading-6 [@media(pointer:fine)]:text-sm text-terminal-text placeholder:text-terminal-muted/60 outline-none scrollbar-hide"
+          style={{ maxHeight: MAX_INPUT_HEIGHT }}
         />
 
-        <div className="flex items-center gap-1">
+        {isLoading ? (
           <button
             type="button"
-            onClick={onClear}
-            disabled={isLoading}
-            className={cn(
-              "p-1.5 rounded-lg transition-colors",
-              "text-terminal-muted hover:text-red-400 hover:bg-red-400/10",
-              "disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-terminal-muted"
-            )}
-            title="Clear chat"
+            onClick={onStop}
+            aria-label="Stop the answer"
+            title="Stop"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-terminal-text transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green/50"
           >
-            <Trash2 size={16} />
+            <Square size={13} className="fill-current" />
           </button>
-
+        ) : (
           <button
             type="submit"
-            disabled={!value?.trim() || isLoading}
+            disabled={!canSend}
+            aria-label="Send message"
+            title="Send"
             className={cn(
-              "p-1.5 rounded-lg transition-all",
-              "text-terminal-muted",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
-              value?.trim() && !isLoading && "text-terminal-green hover:bg-terminal-green/10"
+              "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green/50",
+              canSend
+                ? "bg-terminal-green/15 text-terminal-green hover:bg-terminal-green/25"
+                : "text-terminal-muted opacity-50 cursor-not-allowed"
             )}
-            title="Send message"
           >
             <SendHorizontal size={16} />
           </button>
-        </div>
+        )}
       </div>
-
-      {isLoading && (
-        <div className="flex items-center gap-2 mt-2 px-3 text-xs text-terminal-muted">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-terminal-green animate-pulse" />
-          <span>Processing...</span>
-        </div>
-      )}
     </form>
   );
 }

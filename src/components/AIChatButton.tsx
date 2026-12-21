@@ -1,19 +1,30 @@
 "use client";
 
 import { Bot, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import AgentChat from "./chat/AgentChat";
 import { cn } from "@/lib/utils";
 
 export default function AIChatButton() {
   const [chatBoxOpen, setChatBoxOpen] = useState(false);
+  const closeChat = useCallback(() => setChatBoxOpen(false), []);
 
   return (
     <>
       <button
-        onClick={() => setChatBoxOpen(!chatBoxOpen)}
-        className="fixed bottom-6 right-4 z-50 group"
+        type="button"
+        // The chat ignores clicks on this button when it checks for clicks outside itself.
+        data-chat-toggle
+        onClick={() => setChatBoxOpen((open) => !open)}
+        className={cn(
+          "fixed bottom-6 right-4 z-50 group rounded-full",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          // When the open chat fills the screen (phones) it has its own close button.
+          chatBoxOpen && "hidden chat-panel:block"
+        )}
         aria-label={chatBoxOpen ? "Close chat" : "Open chat"}
+        aria-expanded={chatBoxOpen}
+        aria-controls="ai-chat-panel"
       >
         <div className="relative">
           {/* Glow effect */}
@@ -53,7 +64,7 @@ export default function AIChatButton() {
         </div>
       </button>
 
-      <AgentChat open={chatBoxOpen} onClose={() => setChatBoxOpen(false)} />
+      <AgentChat id="ai-chat-panel" open={chatBoxOpen} onClose={closeChat} />
     </>
   );
 }
