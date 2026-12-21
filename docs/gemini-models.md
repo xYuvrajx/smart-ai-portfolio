@@ -73,8 +73,8 @@ gemini-4-hydrogen → gemini-3.8-flash → gemini-3.7-flash      (best: 6 s toge
   - Per-minute limit: as long as the error's `retryDelay` says (or 1 min).
   - Overload or no first word in time: 2 min. Bad request: 30 min.
   - If every model is being skipped, the short-lived ones are retried, but
-    daily-quota ones never are; if all are out of daily quota the visitor gets
-    the "try again" message at once.
+    daily-quota ones never are; if all are out of daily quota the visitor is
+    told at once that the chat has hit its daily limit, with his email.
   - This is kept in memory per server instance, so a fresh instance (a restart
     or a new Vercel instance) tries every model again; a quota error comes back
     in well under a second. A model that is out of quota but hangs instead of

@@ -1,7 +1,7 @@
 import { streamText, formatDataStreamPart } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { aiConfig } from '@/config';
-import { MODELS, runChain, describeStep, sec, type ChainModel, type Cooldowns } from './modelChain';
+import { aiConfig, personalInfo } from '@/config';
+import { MODELS, runChain, describeStep, sec, allOutOfDailyQuota, type ChainModel, type Cooldowns } from './modelChain';
 import { buildSystemPrompt, getBlogContext, getProjectsContext, getExperienceContext, getEducationContext, getHireContext } from './agentPrompt';
 
 // The model order, wait limits and per-error cooldowns live in modelChain.ts.
@@ -33,6 +33,33 @@ const EASTER_EGGS = aiConfig.easterEggs;
 
 const RATE_LIMIT_MESSAGE = "I'm getting a lot of requests right now — please try again in a few seconds.";
 const GENERIC_MESSAGE = "Something went wrong on my end. Please try again in a moment.";
+const DAILY_LIMIT_MESSAGE = `I've hit my daily limit. Please try again later, or email ${personalInfo.firstName} at ${personalInfo.email}.`;
+
+/** The latest messages sent to the model; older ones are dropped. */
+const MAX_MESSAGES = 20;
+/** Longest message kept, in characters (the chat box allows 1,000). */
+const MAX_MESSAGE_CHARS = 4000;
+
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
+
+/**
+ * The conversation as the model may see it: only user and assistant messages
+ * with text, the latest MAX_MESSAGES, each cut to MAX_MESSAGE_CHARS, starting
+ * with a user message. Anything else a client sends (a "system" message that
+ * would rewrite the rules, other shapes, a huge history) is dropped.
+ */
+function sanitizeMessages(raw: unknown): ChatMessage[] {
+  if (!Array.isArray(raw)) return [];
+  const kept = raw
+    .filter((m): m is ChatMessage =>
+      !!m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim() !== '')
+    // Clean history of any previous error messages to prevent context pollution
+    .filter((m) => m.role !== 'assistant' || !m.content.includes('An error occurred'))
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE_CHARS) }));
+  while (kept.length > 0 && kept[0].role !== 'user') kept.shift();
+  return kept;
+}
 
 // Models that failed recently are skipped on later messages (until the daily
 // quota resets, or for a short while after other errors; see modelChain.ts).
@@ -76,9 +103,17 @@ function streamWithFallback(system: string, messages: unknown) {
       };
       controller.enqueue(encoder.encode(formatDataStreamPart('message_annotations', [debug])));
       if (!result.ok) {
-        // If every model failed before answering and any hit a quota, say so;
-        // otherwise (including a reply that broke partway) use the generic message.
-        const message = !result.midStream && result.sawQuota ? RATE_LIMIT_MESSAGE : GENERIC_MESSAGE;
+        // A reply that broke partway gets the generic message. Otherwise: if
+        // every model is out of its daily quota, nothing can answer until the
+        // reset, so say that (with his email) instead of "a few seconds"; if
+        // any hit a quota or rate limit, say so; else the generic message.
+        const message = result.midStream
+          ? GENERIC_MESSAGE
+          : allOutOfDailyQuota(cooldowns, Date.now())
+            ? DAILY_LIMIT_MESSAGE
+            : result.sawQuota
+              ? RATE_LIMIT_MESSAGE
+              : GENERIC_MESSAGE;
         controller.enqueue(encoder.encode(formatDataStreamPart('error', message)));
       }
       controller.close();
@@ -88,33 +123,24 @@ function streamWithFallback(system: string, messages: unknown) {
 
 export async function POST(req: Request) {
   try {
-    const { messages } = await req.json();
+    const body = await req.json().catch(() => null);
+    const cleanMessages = sanitizeMessages(body?.messages);
+    const lastMessage = cleanMessages[cleanMessages.length - 1];
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!lastMessage || lastMessage.role !== 'user') {
       return Response.json(
-        { error: "Invalid request: messages array is required" },
+        { error: "Invalid request: messages must end with a user message" },
         { status: 400 }
       );
     }
 
-    // Clean history of any previous error messages to prevent context pollution
-    const cleanMessages = messages.filter((m: any) =>
-      m.role !== 'assistant' || !m.content.includes('An error occurred')
-    );
-
-    if (cleanMessages.length === 0) {
-      return Response.json(
-        { error: "Invalid request: messages array is empty after cleaning" },
-        { status: 400 }
-      );
-    }
-
-    let currentMessageContent = cleanMessages[cleanMessages.length - 1].content.trim();
+    let currentMessageContent = lastMessage.content.trim();
 
     // Check for easter eggs — return as a data-stream text part (not raw text),
-    // otherwise useChat can't parse it ("No separator found").
+    // otherwise useChat can't parse it ("No separator found"). Object.hasOwn, so
+    // a message like "constructor" isn't matched against Object's own properties.
     const easterEggKey = currentMessageContent.toLowerCase();
-    if (EASTER_EGGS[easterEggKey]) {
+    if (Object.hasOwn(EASTER_EGGS, easterEggKey)) {
       return new Response(formatDataStreamPart('text', EASTER_EGGS[easterEggKey]), {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
@@ -125,10 +151,10 @@ export async function POST(req: Request) {
 
     // Handle slash commands
     const commandMatch = currentMessageContent.toLowerCase();
-    if (SLASH_COMMANDS[commandMatch]) {
+    if (Object.hasOwn(SLASH_COMMANDS, commandMatch)) {
       currentMessageContent = SLASH_COMMANDS[commandMatch].query;
       // Replace the last message's content with the expanded slash command query
-      messages[messages.length - 1].content = currentMessageContent;
+      lastMessage.content = currentMessageContent;
     }
 
     // Request-specific context appended after the static portfolio block.

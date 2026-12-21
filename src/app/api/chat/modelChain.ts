@@ -98,6 +98,18 @@ export function dailyQuotaCooldownMs(now: number): number {
   return DAY_MS - sinceReset + AFTER_RESET_MS;
 }
 
+/**
+ * Whether every model is skipped for its daily quota right now. None of them
+ * can answer until the quota resets (midnight Pacific), so a "try again in a
+ * few seconds" message would be wrong.
+ */
+export function allOutOfDailyQuota(cooldowns: Cooldowns, now: number, models: ChainModel[] = MODELS): boolean {
+  return models.every((m) => {
+    const c = cooldowns.get(m.id);
+    return c?.kind === 'daily-quota' && c.until > now;
+  });
+}
+
 /** A model that sent no text within its wait limit. */
 export class SlowModelError extends Error {
   constructor(modelId: string, waitedMs: number) {
