@@ -26,6 +26,7 @@ export const seoConfig: SEOConfig = {
     "Elasticsearch",
     "PostgreSQL",
     "Redis",
+    "Kafka",
     "Docker",
     "OpenAI API",
   ],

@@ -12,20 +12,22 @@ Personal portfolio of **Yuvraj Chaudhari**, Software Engineer. A terminal-style,
 ## What's on the site
 
 - **Hero**: name, rotating role, location, contact and social links.
-- **Projects**: Feature Flag Platform, Smart Portfolio (this site), Social Media Workflow Automation and his earlier portfolio, with live and source links.
+- **Projects**: Payments Platform, Feature Flag Platform, Smart Portfolio (this site), Social Media Workflow Automation and his earlier portfolio, with live and source links.
 - **Skills**: the resume's categories (Languages; Frameworks & Libraries; Data & Infrastructure; AI & Tools) as icon chips.
 - **Terminal card**: a short animated summary of his stack and work, plus the AI tools he uses.
 - **Experience & Education**: timeline of roles and his degree.
 - **Blog**: Markdown posts in dated folders (`src/content/posts/<date>/`), rendered at `/blog` and `/blog/[id]`, with cover images in `public/images/blogs/<slug>.jpg`.
-- **AI chat widget**: a floating chatbot (below).
+- **AI chat widget**: a chatbot (below): a floating panel on wider screens, full screen on phones.
 
 ## How the chatbot works
 
 The chat endpoint is `src/app/api/chat/route.ts`; the system prompt is built in `src/app/api/chat/agentPrompt.ts`.
 
 - **Structured context injection.** The portfolio data in `src/config/` (profile, skills, experience, projects, education, links, plus extra detail that isn't shown on the site) is written into the system prompt on every request, and the model answers only from that data. There is no retrieval step, vector database or embeddings.
-- **Slash commands** (`/skills`, `/projects`, `/experience`, `/education`, `/blog`, `/hire`) add a focused block of context or formatting rules for that answer. A few easter eggs reply without calling the model.
+- **Slash commands** (`/skills`, `/projects`, `/experience`, `/education`, `/blog`, `/hire`) expand into a full question; all but `/skills` also add a focused block of context or formatting rules for that answer. A few easter eggs reply without calling the model.
+- **Request limits.** The route keeps only user and assistant text messages (the latest 20, each cut to 4,000 characters), so a caller can't add a `system` message or send a huge history.
 - **Model fallback chain.** Replies stream from Google Gemini through the Vercel AI SDK. Models are tried in order of answer quality. An error that comes back fast (quota, rate limit, a quick overload) moves to the next model at once. The three best models are slower, so together they get 6 seconds to start answering; after that the route jumps to the fast models, each with its own short wait (2.5-5 seconds, set from its measured speed); the last model left gets 10 seconds, since there's nothing else to switch to. A model that failed is skipped on later messages: until the daily quota resets (midnight Pacific) after a daily-quota error, or for a short while after other errors. Each model's thinking is capped. The order and limits are in `src/app/api/chat/modelChain.ts`; benchmarks are in [`docs/gemini-models.md`](docs/gemini-models.md).
+- **Chat UI** (`src/components/chat/`). On screens at least 640 px wide and 500 px tall the chat is a floating, resizable panel; on smaller screens (phones, either way up) it fills the screen, fits the area above the keyboard, and the back button closes it. Replies keep the question in view while they stream, a failed reply shows one error line with a Retry button, and a Stop button ends a reply early. The breakpoint is the `chat-panel:` variant in `tailwind.config.ts`.
 
 ## Tech stack
 
@@ -85,7 +87,7 @@ All content lives in TypeScript files in `src/config/` (re-exported from `src/co
 - `background.ts`: chatbot-only background (skills in depth, working style, fundamentals)
 - `social.ts`: social links (icon names resolved in `src/lib/icons.ts`)
 - `content.ts`: hero copy
-- `ai.ts`: chatbot slash commands and easter eggs
+- `ai.ts`: chatbot slash commands, easter eggs and the starter questions shown in an empty chat
 - `seo.ts`: SEO, Open Graph and X card metadata
 - `types.ts`: shared config types
 

@@ -35,6 +35,7 @@ export const skillCategories: SkillCategory[] = [
       { name: "Elasticsearch" },
       { name: "PostgreSQL" },
       { name: "Redis" },
+      { name: "Kafka" },
       { name: "Docker" },
     ],
   },

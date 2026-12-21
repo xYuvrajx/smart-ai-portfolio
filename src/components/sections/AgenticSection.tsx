@@ -55,7 +55,7 @@ const terminalLines: TerminalLine[] = [
   { type: "blank" },
   { type: "prompt", text: "cat stack.txt" },
   { type: "output", text: "Ruby on Rails · React · MongoDB · Elasticsearch", color: "text-amber-600 dark:text-amber-400" },
-  { type: "output", text: "Java · Spring Boot · PostgreSQL · Next.js", color: "text-amber-600 dark:text-amber-400" },
+  { type: "output", text: "Java · Spring Boot · PostgreSQL · Kafka · Redis · Next.js", color: "text-amber-600 dark:text-amber-400" },
   { type: "blank" },
   { type: "prompt", text: "ls ~/work/almaconnect" },
   { type: "item", name: "ai-agent-publishing", detail: "40K+ articles/month" },
@@ -64,7 +64,7 @@ const terminalLines: TerminalLine[] = [
   { type: "item", name: "rails-pipelines", detail: "28M+ prospect records" },
   { type: "blank" },
   { type: "prompt", text: "ls ~/projects" },
-  { type: "output", text: "feature-flags  smart-portfolio  n8n-automation", color: "text-terminal-cyan" },
+  { type: "output", text: "payments-platform  feature-flags  smart-portfolio  n8n-automation", color: "text-terminal-cyan" },
 ];
 
 export default function AgenticSection() {

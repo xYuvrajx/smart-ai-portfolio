@@ -5,7 +5,10 @@ export const background: Background = {
   skillsInDepth: [
     "Daily at work: Ruby on Rails, React, MongoDB, Elasticsearch, Sidekiq and Redis, the OpenAI API, AWS S3, Mixpanel, Git and GitHub pull requests.",
     "Also used in production: TypeScript, PostgreSQL, React Native, Node.js and Express.",
-    "Newer, since late 2026: Java and Spring Boot (Spring Security, JPA/JDBC, Flyway), server-sent events, Docker Compose, GitHub Actions CI/CD and publishing to Maven Central, learned by building the Feature Flag Platform.",
+    "Newer, since late 2026: Java and Spring Boot, learned by building two projects in December 2026 (the next two lines; each project's tech is separate).",
+    "In the Feature Flag Platform: Spring Security, Spring Data JPA with Flyway, server-sent events, and publishing an SDK to Maven Central.",
+    "In the Payments Platform: plain SQL with JdbcClient, row locking and idempotency keys for moving money, Kafka (an outbox relay publishing to Kafka, feeding HMAC-signed webhooks) and Redis rate limiting.",
+    "In both: Docker Compose for local databases, GraalVM native images on a Linux VM built and deployed by GitHub Actions, and JUnit tests run locally (with Testcontainers in the Payments Platform).",
     "AI and automation tools: the OpenAI API, Gemini with the Vercel AI SDK, Claude Code, Codex, Cursor, MCP and n8n.",
   ],
   workingStyle: [
@@ -25,8 +28,9 @@ export const background: Background = {
   learning: [
     "August 2026: started Java (JDK 25, IntelliJ, small practice programs).",
     "September to November 2026: studied Java and Spring alongside a course, keeping his own notes in Notion: the JVM and bytecode, OOP, exceptions, threads, collections and streams, Maven, JDBC, servlets and JSP on Tomcat, Spring Boot vs Spring MVC, JPA vs Hibernate vs Spring Data, and CSRF vs JWT.",
-    "December 2026: set his sights on Java backend roles, planned the Feature Flag Platform, set up the project himself (Spring Initializr, Docker Compose, Flyway) and built it.",
-    "Now learning: Kafka basics, microservices and distributed transactions (early days).",
+    "December 2026: started Kafka basics on 7 December, set his sights on Java backend roles, planned the Feature Flag Platform, set up the project himself (Spring Initializr, Docker Compose, Flyway) and built it.",
+    "December 2026: then built the Payments Platform (git history 18 to 21 December) with Spring Boot, PostgreSQL, Kafka and Redis.",
+    "Now learning: microservices and distributed transactions (early days).",
   ],
   otherProjects: [
     "Social Media app (2025): an Instagram-style app with posts and stories, built to learn Rails 8. A Rails 8 API with MongoDB (Mongoid), JWT auth and Cloudinary image uploads, and a React frontend (Material UI, Mantine). GitHub: https://github.com/xYuvrajx/Social-Media",
