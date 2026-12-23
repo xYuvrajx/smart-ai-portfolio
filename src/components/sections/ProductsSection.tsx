@@ -62,7 +62,7 @@ export default function ProductsSection() {
               </div>
 
               {/* Gradient Overlay for text readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-products-overlay via-products-overlay/80 via-35% to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-products-overlay via-products-overlay/95 via-45% md:via-products-overlay/80 md:via-35% to-transparent" />
 
               {/* Status badges - Top */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">

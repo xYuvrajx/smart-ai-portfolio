@@ -64,7 +64,7 @@ const terminalLines: TerminalLine[] = [
   { type: "item", name: "rails-pipelines", detail: "28M+ prospect records" },
   { type: "blank" },
   { type: "prompt", text: "ls ~/projects" },
-  { type: "output", text: "payments-platform  feature-flags  smart-portfolio  n8n-automation", color: "text-terminal-cyan" },
+  { type: "output", text: "payments-platform  feature-flags  docs-assistant  n8n-automation", color: "text-terminal-cyan" },
 ];
 
 export default function AgenticSection() {

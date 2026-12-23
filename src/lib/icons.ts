@@ -99,6 +99,7 @@ const techIcons: Record<string, LucideIcon> = {
   mongodb: Database,
   elasticsearch: Search,
   postgresql: Cylinder,
+  pgvector: Network,
   redis: MemoryStick,
   kafka: Waypoints,
   docker: Container,

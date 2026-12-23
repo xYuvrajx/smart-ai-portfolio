@@ -12,11 +12,12 @@ export const experiences: Experience[] = [
     description:
       "Full-stack work on AlmaConnect's products in Ruby on Rails, React, MongoDB and Elasticsearch: AI-agent publishing, a natural-language reporting interface, LLM-based news matching and high-throughput Rails/Sidekiq pipelines.",
     achievements: [
-      "Architected and built an AI-agent publishing system with publishing rules and autonomous agents that post 40K+ news articles a month, bringing manual review down by 82%, secured by scoped-token auth, duplicate-safe runs, preflight checks and audit trails.",
-      "Engineered AI Reports, a natural-language interface (NLI) helping users segment 18M+ LinkedIn prospect profiles; rebuilt it end to end for a second TypeScript/PostgreSQL product and cut token usage by 45% using schema-driven prompts and caching.",
-      "Developed and scaled LLM-based automation that processes 900K+ RSS feeds a day, scoring 1.6M+ daily article matches against enterprise prospect databases.",
+      "Architected and built an AI-powered publishing system with autonomous agents that publish 40K+ news articles monthly, reducing manual review by 82%. Implemented configurable publishing rules, scoped-token authentication, duplicate prevention, automated preflight checks and comprehensive audit trails.",
+      "Engineered AI Reports, a natural-language interface (NLI) enabling users to segment 18M+ LinkedIn prospect profiles through conversational queries. Rebuilt the feature end to end for the company's CRM product using TypeScript and PostgreSQL, reducing LLM token usage by 45% with schema-driven prompts and caching.",
+      "Developed and scaled an LLM-powered news pipeline that processes 900K+ RSS feeds daily, automating relevance scoring for 1.6M+ article matches against enterprise prospect databases.",
       "Optimized high-throughput Rails/Sidekiq pipelines over 28M+ prospect records in MongoDB and Elasticsearch: redesigned newsfeed loading around preload services, precomputed prospect metrics via a zero-downtime migration, and unified aggregations into one query layer.",
-      "Built an app-wide user activity tracker: audit logging that captures core-record changes, and Mixpanel integration for product analytics.",
+      "Built an application-wide user activity tracking system with audit logging capturing changes to core records and Mixpanel integration to analyze user behavior, feature adoption and product engagement.",
+      "Hardened platform security: closed an account-takeover path, secured exposed endpoints and patched a CVE.",
     ],
     tech: [
       "Ruby on Rails",
@@ -57,7 +58,7 @@ export const experiences: Experience[] = [
     description:
       "Summer internship building React features for enterprise web apps.",
     achievements: [
-      "Built React features for enterprise web apps with Jest unit tests, and improved Core Web Vitals scores using Lighthouse audits.",
+      "Built React features for enterprise web apps with Jest tests; improved Core Web Vitals using Lighthouse.",
     ],
     tech: ["React", "Jest", "Lighthouse"],
     type: "internship",

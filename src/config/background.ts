@@ -5,10 +5,11 @@ export const background: Background = {
   skillsInDepth: [
     "Daily at work: Ruby on Rails, React, MongoDB, Elasticsearch, Sidekiq and Redis, the OpenAI API, AWS S3, Mixpanel, Git and GitHub pull requests.",
     "Also used in production: TypeScript, PostgreSQL, React Native, Node.js and Express.",
-    "Newer, since late 2026: Java and Spring Boot, learned by building two projects in December 2026 (the next two lines; each project's tech is separate).",
+    "Newer, since late 2026: Java and Spring Boot, learned by building three projects in December 2026 (the next three lines; each project's tech is separate).",
     "In the Feature Flag Platform: Spring Security, Spring Data JPA with Flyway, server-sent events, and publishing an SDK to Maven Central.",
     "In the Payments Platform: plain SQL with JdbcClient, row locking and idempotency keys for moving money, Kafka (an outbox relay publishing to Kafka, feeding HMAC-signed webhooks) and Redis rate limiting.",
-    "In both: Docker Compose for local databases, GraalVM native images on a Linux VM built and deployed by GitHub Actions, and JUnit tests run locally (with Testcontainers in the Payments Platform).",
+    "In Docs Assistant: a RAG service with Gemini embeddings, pgvector similarity search and answers grounded in the retrieved text.",
+    "In all three: Docker Compose for local databases, and GraalVM native images on a Linux VM built and deployed by GitHub Actions. The first two also have JUnit tests run locally (with Testcontainers in the Payments Platform).",
     "AI and automation tools: the OpenAI API, Gemini with the Vercel AI SDK, Claude Code, Codex, Cursor, MCP and n8n.",
   ],
   workingStyle: [
@@ -29,10 +30,12 @@ export const background: Background = {
     "August 2026: started Java (JDK 25, IntelliJ, small practice programs).",
     "September to November 2026: studied Java and Spring alongside a course, keeping his own notes in Notion: the JVM and bytecode, OOP, exceptions, threads, collections and streams, Maven, JDBC, servlets and JSP on Tomcat, Spring Boot vs Spring MVC, JPA vs Hibernate vs Spring Data, and CSRF vs JWT.",
     "December 2026: started Kafka basics on 7 December, set his sights on Java backend roles, planned the Feature Flag Platform, set up the project himself (Spring Initializr, Docker Compose, Flyway) and built it.",
-    "December 2026: then built the Payments Platform (git history 18 to 21 December) with Spring Boot, PostgreSQL, Kafka and Redis.",
+    "December 2026: then built the Payments Platform (first commit on 18 December) with Spring Boot, PostgreSQL, Kafka and Redis.",
+    "23 December 2026: built Docs Assistant, a RAG service that answers questions about both projects on their live sites.",
     "Now learning: microservices and distributed transactions (early days).",
   ],
   otherProjects: [
+    "Smart Portfolio (2026): this site, with this chatbot. Built with Next.js 15, TypeScript, Tailwind CSS and Framer Motion on Vercel. It started on 17 May 2026 from an open-source Next.js template (medevs/smart-portfolio), which gave it the layout, terminal styling, themes, blog and first chat interface; he has since reworked the chatbot. Replies stream through the Vercel AI SDK from a chain of 7 Gemini models ordered by answer quality, moving to the next when one fails or is too slow to start. It uses structured context injection: his portfolio data goes into the system prompt on every request, with no retrieval or embeddings. It also has six slash commands and a Markdown blog. Live: https://yuvraj-chaudhari.vercel.app, GitHub: https://github.com/xYuvrajx/smart-ai-portfolio",
     "Social Media app (2025): an Instagram-style app with posts and stories, built to learn Rails 8. A Rails 8 API with MongoDB (Mongoid), JWT auth and Cloudinary image uploads, and a React frontend (Material UI, Mantine). GitHub: https://github.com/xYuvrajx/Social-Media",
     "Message Me (2025): a chatroom app built to learn Rails 8 (Turbo, Stimulus), with user sessions and messages. It does not push messages live (no real-time updates). GitHub: https://github.com/xYuvrajx/message_me",
     "KSI Code Alerts (2025): a FastAPI webhook subscribed to a YouTube channel's PubSubHubbub feed that sends a Telegram alert as soon as a new video is uploaded. No public repo.",

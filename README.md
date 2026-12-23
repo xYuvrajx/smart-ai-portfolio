@@ -12,7 +12,7 @@ Personal portfolio of **Yuvraj Chaudhari**, Software Engineer. A terminal-style,
 ## What's on the site
 
 - **Hero**: name, rotating role, location, contact and social links.
-- **Projects**: Payments Platform, Feature Flag Platform, Smart Portfolio (this site), Social Media Workflow Automation and his earlier portfolio, with live and source links.
+- **Projects**: Payments Platform, Feature Flag Platform, Docs Assistant, Social Media Workflow Automation and his earlier portfolio, with live and source links.
 - **Skills**: the resume's categories (Languages; Frameworks & Libraries; Data & Infrastructure; AI & Tools) as icon chips.
 - **Terminal card**: a short animated summary of his stack and work, plus the AI tools he uses.
 - **Experience & Education**: timeline of roles and his degree.
