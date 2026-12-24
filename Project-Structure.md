@@ -7,7 +7,6 @@ smart-ai-portfolio/
 ├── next.config.mjs
 ├── package.json
 ├── postcss.config.js
-├── prettier.config.js
 ├── tailwind.config.ts
 ├── tsconfig.json
 ├── vercel.json
@@ -52,9 +51,7 @@ smart-ai-portfolio/
     │   ├── ThemeToggle.tsx
     │   ├── chat/                  # Chatbot UI (AgentChat, AgentInput, AgentMessage, QuickActions)
     │   ├── sections/              # Page sections (Hero, Products, Skills, Agentic, Experience, Blog, CTA)
-    │   ├── terminal/              # Terminal-style UI (CommandPrompt, TerminalWindow, TypingText)
-    │   ├── blog/                  # BlogList
-    │   └── ui/                    # Reusable primitives (button, dialog, input, label, AnimatedCard)
+    │   └── blog/                  # BlogList
     ├── config/                    # Portfolio configuration (re-exported via index.ts)
     │   ├── personal.ts
     │   ├── projects.ts

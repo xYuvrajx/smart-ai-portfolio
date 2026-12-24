@@ -124,9 +124,7 @@ src/
 ├── components/
 │   ├── chat/                  # Chatbot UI (AgentChat, AgentInput, …)
 │   ├── sections/              # Page sections (Hero, Products, Skills, …)
-│   ├── terminal/              # Terminal-style UI components
-│   ├── blog/                  # Blog list
-│   └── ui/                    # Reusable UI primitives
+│   └── blog/                  # Blog list
 ├── config/                    # Portfolio content (see Configuration)
 ├── content/posts/             # Markdown blog posts (dated folders)
 ├── lib/                       # Icons and utility helpers
