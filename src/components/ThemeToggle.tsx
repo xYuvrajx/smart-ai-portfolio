@@ -17,10 +17,14 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button 
+    <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="rounded-md p-2 inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary"
-      aria-label="Toggle theme"
+      // holding Enter would flash the page between themes
+      onKeyDown={(e) => {
+        if (e.repeat) e.preventDefault();
+      }}
+      className="rounded-md p-2 inline-flex items-center justify-center hover:bg-terminal-bg-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       suppressHydrationWarning
     >
       {theme === 'dark' ? (

@@ -56,7 +56,7 @@ export interface Project {
   description: string;
   status: "active" | "building" | "planned";
   /** live demo, or the repo when there is no demo */
-  url?: string;
+  url: string;
   githubUrl?: string;
   metrics?: string;
   tech: string[];

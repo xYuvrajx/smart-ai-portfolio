@@ -33,7 +33,7 @@ export const metadata: Metadata = {
       { url: "/icons/favicon-32x32.svg", sizes: "32x32", type: "image/svg+xml" },
     ],
     apple: [
-      { url: "/icons/apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" },
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
     other: [
       { rel: "icon", url: "/icons/android-chrome-192x192.svg", sizes: "192x192", type: "image/svg+xml" },
@@ -75,10 +75,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-pt-14 scroll-pb-10" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <div className="min-h-dvh flex flex-col bg-background text-foreground">
             <Navbar />

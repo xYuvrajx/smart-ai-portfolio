@@ -3,18 +3,10 @@
 import { motion } from "framer-motion";
 import { FileText, ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
-
-interface BlogPost {
-  id: string;
-  title: string;
-  date: string;
-  readTime: string;
-  category: string;
-  description: string;
-}
+import type { PostData } from "@/utils/markdown";
 
 interface BlogSectionProps {
-  posts: BlogPost[];
+  posts: PostData[];
 }
 
 export default function BlogSection({ posts }: BlogSectionProps) {
@@ -35,7 +27,7 @@ export default function BlogSection({ posts }: BlogSectionProps) {
         </div>
         <Link
           href="/blog"
-          className="flex items-center gap-1 text-[10px] text-terminal-muted hover:text-terminal-green transition-colors"
+          className="flex items-center gap-1 py-2 -my-2 text-[10px] text-terminal-muted hover:text-terminal-green transition-colors"
         >
           View all
           <ArrowRight size={9} />
@@ -58,11 +50,11 @@ export default function BlogSection({ posts }: BlogSectionProps) {
               <div>
                 <div className="flex items-center gap-1 mb-1">
                   {index === 0 && (
-                    <span className="px-1.5 py-0.5 text-[7px] font-medium rounded-full bg-terminal-green/15 text-terminal-green">
+                    <span className="px-1.5 py-0.5 text-[10px] md:text-[8px] font-medium rounded-full bg-terminal-green/15 text-terminal-green">
                       Latest
                     </span>
                   )}
-                  <span className="px-1.5 py-0.5 text-[7px] font-medium rounded-full bg-inner-card-bg text-terminal-muted border border-inner-card-border">
+                  <span className="px-1.5 py-0.5 text-[10px] md:text-[8px] font-medium rounded-full bg-inner-card-bg text-terminal-muted border border-inner-card-border">
                     {post.category}
                   </span>
                 </div>
@@ -70,7 +62,7 @@ export default function BlogSection({ posts }: BlogSectionProps) {
                   {post.title}
                 </h3>
               </div>
-              <div className="flex items-center gap-2 text-[8px] text-terminal-muted mt-1">
+              <div className="flex items-center gap-2 text-[10px] md:text-[8px] text-terminal-muted mt-1">
                 <span>{post.date}</span>
               </div>
             </Link>

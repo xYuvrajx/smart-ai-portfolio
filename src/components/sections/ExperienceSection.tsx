@@ -40,7 +40,7 @@ export default function ExperienceSection() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-1.5 mb-2.5 flex-shrink-0"
+        className="flex items-center gap-1.5 mb-2.5 md:mb-2 flex-shrink-0"
       >
         <div className="w-5 h-5 rounded-lg bg-purple-500/10 flex items-center justify-center">
           <Briefcase size={11} className="text-purple-400" />
@@ -51,7 +51,7 @@ export default function ExperienceSection() {
       <div className="flex-1 overflow-y-auto scrollbar-hide relative min-h-0">
         <div className="absolute left-[4px] top-1 bottom-1 w-px bg-gradient-to-b from-terminal-green via-terminal-cyan to-transparent" />
 
-        <div className="space-y-3">
+        <div className="space-y-3 md:space-y-1.5">
           {allExperience.map((exp, index) => (
             <motion.div
               key={exp.id}
@@ -68,18 +68,18 @@ export default function ExperienceSection() {
                     <h3 className="text-[10px] font-semibold text-foreground group-hover:text-terminal-green transition-colors truncate leading-tight">
                       {exp.role}
                     </h3>
-                    <p className="text-[8px] mt-0.5 text-terminal-cyan truncate">
+                    <p className="text-[10px] md:text-[8px] mt-0.5 text-terminal-cyan truncate">
                       {exp.company}
                     </p>
                   </div>
                   <span
-                    className={`flex-shrink-0 px-1 py-0.5 text-[6px] font-medium rounded border ${typeColors[exp.type]}`}
+                    className={`flex-shrink-0 px-1 py-0.5 text-[10px] md:text-[8px] font-medium rounded border ${typeColors[exp.type]}`}
                   >
                     {typeLabels[exp.type]}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[7px] text-terminal-muted mt-0.5">
+                <div className="flex items-center gap-1.5 text-[10px] md:text-[8px] text-terminal-muted mt-0.5">
                   <span className="flex items-center gap-0.5">
                     <Calendar size={7} />
                     {exp.period}
@@ -96,7 +96,7 @@ export default function ExperienceSection() {
                     return (
                       <span
                         key={tech}
-                        className="inline-flex items-center gap-0.5 px-1 py-0.5 text-[6px] rounded bg-inner-card-bg border border-inner-card-border text-terminal-muted"
+                        className="inline-flex items-center gap-0.5 px-1 py-0.5 text-[10px] md:text-[8px] rounded bg-inner-card-bg border border-inner-card-border text-terminal-muted"
                       >
                         <TechIcon size={7} className="flex-shrink-0" aria-hidden />
                         {tech}

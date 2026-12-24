@@ -4,6 +4,8 @@ import { aiConfig, personalInfo } from '@/config';
 import { MODELS, runChain, describeStep, sec, allOutOfDailyQuota, type ChainModel, type Cooldowns } from './modelChain';
 import { buildSystemPrompt, getBlogContext, getProjectsContext, getExperienceContext, getEducationContext, getHireContext } from './agentPrompt';
 
+export const maxDuration = 60;
+
 const thinkingByModel = new Map(MODELS.map((m) => [m.id, m.thinking]));
 
 // the installed @ai-sdk/google (1.0) has no thinking option: it goes into the request body here
@@ -45,7 +47,7 @@ function sanitizeMessages(raw: unknown): ChatMessage[] {
     .filter((m): m is ChatMessage =>
       !!m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim() !== '')
     .slice(-MAX_MESSAGES)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE_CHARS) }));
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_MESSAGE_CHARS) }));
   while (kept.length > 0 && kept[0].role !== 'user') kept.shift();
   return kept;
 }
@@ -67,9 +69,15 @@ function streamWithFallback(system: string, messages: ChatMessage[]) {
           maxRetries: 0,
           abortSignal: signal,
         });
+        let hasText = false;
         for await (const part of result.fullStream) {
           if (part.type === 'error') throw part.error;
-          if (part.type === 'text-delta') yield part.textDelta;
+          if (part.type === 'text-delta') {
+            hasText = true;
+            yield part.textDelta;
+          }
+          // a reply Gemini cut short ends like a finished one
+          if (part.type === 'finish' && hasText && part.finishReason !== 'stop') throw new Error(`ended early: ${part.finishReason}`);
         }
       };
 

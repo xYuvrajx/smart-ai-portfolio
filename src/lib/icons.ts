@@ -21,11 +21,9 @@ import {
   FlaskConical,
   Gauge,
   Gem,
-  GitBranch,
   Github,
   Globe,
   Hexagon,
-  KeyRound,
   Layers,
   Leaf,
   Linkedin,
@@ -42,9 +40,7 @@ import {
   Table,
   Terminal,
   TrainTrack,
-  Triangle,
   Waypoints,
-  Wind,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -84,9 +80,6 @@ const techIcons: Record<string, LucideIcon> = {
   "spring boot": Leaf,
   "node.js": Hexagon,
   "next.js": AppWindow,
-  express: Server,
-  "tailwind css": Wind,
-  "vercel ai sdk": Triangle,
 
   // data & infrastructure
   mongodb: Database,
@@ -106,7 +99,6 @@ const techIcons: Record<string, LucideIcon> = {
   codex: Bot,
   mcp: Plug,
   n8n: Workflow,
-  git: GitBranch,
 
   // project / work tech
   "raspberry pi": Cpu,
@@ -115,7 +107,6 @@ const techIcons: Record<string, LucideIcon> = {
   mixpanel: ChartColumn,
   jest: FlaskConical,
   lighthouse: Gauge,
-  jwt: KeyRound,
   "html5/css3": Code,
   emailjs: Mail,
 

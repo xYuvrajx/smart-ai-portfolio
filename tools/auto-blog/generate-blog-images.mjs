@@ -12,6 +12,7 @@
 import fs from "fs";
 import path from "path";
 import https from "https";
+import matter from "gray-matter";
 
 const ROOT = process.cwd();
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts");
@@ -82,7 +83,7 @@ function requestMultipart(urlStr, fields, timeoutMs = 180000) {
         const chunks = [];
         res.on("data", (d) => chunks.push(d));
         res.on("end", () =>
-          resolve({ status: res.statusCode, ct: res.headers["content-type"] || "", buf: Buffer.concat(chunks) }),
+          resolve({ status: res.statusCode, buf: Buffer.concat(chunks) }),
         );
       },
     );
@@ -121,69 +122,26 @@ const PROMPT_OVERRIDES = {
     STYLE,
 };
 
-// posts can be nested in date folders; drafts/ is unpublished and skipped
-function findPostFile(id) {
-  const stack = [POSTS_DIR];
-  while (stack.length) {
-    const dir = stack.pop();
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, e.name);
-      if (e.isDirectory()) { if (e.name !== "drafts") stack.push(full); }
-      else if (e.name === `${id}.md`) return full;
-    }
-  }
-  return null;
+// [id, file] pairs; posts can be nested in date folders, drafts/ is unpublished and skipped
+function walkPosts(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === "drafts" ? [] : walkPosts(full);
+    return e.name.endsWith(".md") ? [[path.basename(e.name, ".md"), full]] : [];
+  });
 }
-
-function allPostSlugs() {
-  const out = [];
-  const stack = [POSTS_DIR];
-  while (stack.length) {
-    const dir = stack.pop();
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, e.name);
-      if (e.isDirectory()) { if (e.name !== "drafts") stack.push(full); }
-      else if (e.name.endsWith(".md")) out.push(e.name.replace(/\.md$/, ""));
-    }
-  }
-  return out;
-}
-
-function frontmatter(id) {
-  const file = findPostFile(id);
-  if (!file) return {};
-  const raw = fs.readFileSync(file, "utf8");
-  const m = raw.match(/^---\n([\s\S]*?)\n---/);
-  const data = {};
-  if (m) {
-    for (const line of m[1].split("\n")) {
-      const kv = line.match(/^(\w+):\s*(.*)$/);
-      if (kv) data[kv[1]] = kv[2].trim().replace(/^["']|["']$/g, "");
-    }
-  }
-  return data;
-}
+const POSTS = new Map(walkPosts(POSTS_DIR));
 
 function promptFor(id) {
   if (PROMPT_OVERRIDES[id]) return PROMPT_OVERRIDES[id];
-  const fm = frontmatter(id);
+  const { data: fm } = matter(fs.readFileSync(POSTS.get(id), "utf8"));
   const subject = [fm.title, fm.description].filter(Boolean).join(". ");
   const theme = fm.category ? ` Theme: ${fm.category}.` : "";
   return `Editorial blog cover illustration that visually represents: ${subject}.${theme}${STYLE}`;
 }
 
-// ---- providers -------------------------------------------------------------
-function extractImage(r) {
-  // flux-2-dev returns JSON {result:{image:<base64>}}; some models return raw bytes
-  if (r.ct.includes("json") || r.buf[0] === 0x7b) {
-    const b64 = JSON.parse(r.buf.toString("utf8"))?.result?.image;
-    if (!b64) throw new Error(`no image in response: ${r.buf.toString("utf8").slice(0, 160)}`);
-    return Buffer.from(b64, "base64");
-  }
-  return r.buf;
-}
-
-async function genCloudflare(prompt) {
+// ---- cloudflare ------------------------------------------------------------
+async function generateImage(prompt) {
   const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${CF_MODEL}`;
   const r = await requestMultipart(url, {
     prompt,
@@ -194,7 +152,10 @@ async function genCloudflare(prompt) {
     guidance: String(IMG_GUIDANCE),
   });
   if (r.status !== 200) throw new Error(`HTTP ${r.status}: ${r.buf.toString("utf8").slice(0, 200)}`);
-  return extractImage(r);
+  // the image comes back as JSON {result:{image:<base64>}}
+  const b64 = JSON.parse(r.buf.toString("utf8"))?.result?.image;
+  if (!b64) throw new Error(`no image in response: ${r.buf.toString("utf8").slice(0, 160)}`);
+  return Buffer.from(b64, "base64");
 }
 
 // ---- main ------------------------------------------------------------------
@@ -215,8 +176,8 @@ async function main() {
   const argv = process.argv.slice(2);
   const force = argv.includes("--force");
   const ids = argv.filter((a) => !a.startsWith("--"));
-  const targets = ids.length ? ids : allPostSlugs();
-  const label = CF_MODEL.split("/").pop();
+  // newest first, the daily quota runs out after about two
+  const targets = ids.length ? ids : [...POSTS.keys()].reverse();
 
   const failed = [];
   for (const id of targets) {
@@ -224,7 +185,7 @@ async function main() {
       console.log(`• ${id}: cover already exists, skipping (use --force to regenerate)`);
       continue;
     }
-    if (!findPostFile(id)) {
+    if (!POSTS.has(id)) {
       console.log(`• ${id}: no such post, skipping`);
       continue;
     }
@@ -233,15 +194,15 @@ async function main() {
     let saved = false;
     for (let attempt = 1; attempt <= 2 && !saved; attempt++) {
       try {
-        const buf = await genCloudflare(prompt);
+        const buf = await generateImage(prompt);
         const ext = detectExt(buf);
         // remove any stale cover with a different extension first
         for (const e of COVER_EXTS) fs.rmSync(path.join(OUT_DIR, `${id}.${e}`), { force: true });
         fs.writeFileSync(path.join(OUT_DIR, `${id}.${ext}`), buf);
-        console.log(`  OK via ${label} (attempt ${attempt}) -> public/images/blogs/${id}.${ext} [${(buf.length / 1024).toFixed(0)} KB]`);
+        console.log(`  OK (attempt ${attempt}) -> public/images/blogs/${id}.${ext} [${(buf.length / 1024).toFixed(0)} KB]`);
         saved = true;
       } catch (e) {
-        console.log(`  attempt ${attempt} via ${label} failed: ${e.message}`);
+        console.log(`  attempt ${attempt} failed: ${e.message}`);
       }
     }
     if (!saved) failed.push(id);

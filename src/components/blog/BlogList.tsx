@@ -14,7 +14,10 @@ const ALL = "All";
 export default function BlogList({ posts }: BlogListProps) {
   const [selected, setSelected] = useState<string>(ALL);
 
-  const categories = [...new Set(posts.map((post) => post.category))];
+  const countIn = (category: string) => posts.filter((p) => p.category === category).length;
+  const categories = [...new Set(posts.map((post) => post.category))].sort(
+    (a, b) => countIn(b) - countIn(a) || a.localeCompare(b)
+  );
 
   const filteredPosts =
     selected === ALL ? posts : posts.filter((p) => p.category === selected);
@@ -24,11 +27,12 @@ export default function BlogList({ posts }: BlogListProps) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-8">
+      <div className="flex gap-2 mb-8 -mx-4 px-4 py-1 overflow-x-auto scrollbar-hide sm:mx-0 sm:px-0 sm:flex-wrap">
         <button
           type="button"
+          aria-pressed={selected === ALL}
           onClick={() => setSelected(ALL)}
-          className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
+          className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
             selected === ALL
               ? "bg-terminal-green/20 text-terminal-green border-terminal-green/30"
               : "bg-white/5 text-terminal-muted border-card-theme-border hover:border-terminal-cyan/30 hover:text-terminal-cyan"
@@ -40,14 +44,15 @@ export default function BlogList({ posts }: BlogListProps) {
           <button
             type="button"
             key={category}
+            aria-pressed={selected === category}
             onClick={() => setSelected(category)}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
               selected === category
                 ? "bg-terminal-green/20 text-terminal-green border-terminal-green/30"
                 : "bg-white/5 text-terminal-muted border-card-theme-border hover:border-terminal-cyan/30 hover:text-terminal-cyan"
             }`}
           >
-            {category} ({posts.filter((p) => p.category === category).length})
+            {category} ({countIn(category)})
           </button>
         ))}
       </div>
@@ -59,7 +64,7 @@ export default function BlogList({ posts }: BlogListProps) {
             <div className="relative p-6 md:p-8">
               <div className="flex items-center gap-2 mb-4">
                 <span className="px-2 py-1 rounded-full text-xs font-medium bg-terminal-green/20 text-terminal-green">
-                  Featured
+                  Latest
                 </span>
                 <span className="px-2 py-1 rounded-full text-xs font-medium bg-foreground/10 text-terminal-muted">
                   {featured.category}
@@ -68,7 +73,7 @@ export default function BlogList({ posts }: BlogListProps) {
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 group-hover:text-terminal-green transition-colors">
                 {featured.title}
               </h2>
-              <p className="text-terminal-muted mb-4 line-clamp-2 max-w-3xl">
+              <p className="text-terminal-muted mb-4 line-clamp-3 max-w-3xl">
                 {featured.description}
               </p>
               <div className="flex items-center gap-4 text-sm text-terminal-muted">
@@ -87,14 +92,13 @@ export default function BlogList({ posts }: BlogListProps) {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {rest.map((post, index) => (
+        {rest.map((post) => (
           <Link
             key={post.id}
             href={`/blog/${post.id}`}
             className="group block rounded-xl overflow-hidden bg-card-theme-bg border border-card-theme-border hover:border-terminal-green/30 transition-all duration-300 hover:-translate-y-1"
-            style={{ animationDelay: `${index * 50}ms` }}
           >
-            <div className="p-5">
+            <div className="flex h-full flex-col p-5">
               <div className="flex items-center gap-2 mb-3">
                 <FileText size={16} className="text-terminal-cyan group-hover:text-terminal-green transition-colors" />
                 <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-foreground/10 text-terminal-muted">
@@ -107,7 +111,7 @@ export default function BlogList({ posts }: BlogListProps) {
               <p className="text-sm text-terminal-muted mb-4 line-clamp-2">
                 {post.description}
               </p>
-              <div className="flex items-center gap-3 text-xs text-terminal-muted">
+              <div className="mt-auto flex items-center gap-3 text-xs text-terminal-muted">
                 <span className="flex items-center gap-1">
                   <Calendar size={12} />
                   {post.date}

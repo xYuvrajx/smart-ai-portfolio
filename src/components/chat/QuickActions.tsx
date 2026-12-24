@@ -24,8 +24,12 @@ export default function QuickActions({ onCommand, disabled }: QuickActionsProps)
       <div
         role="toolbar"
         aria-label="Quick questions"
+        // a plain mouse wheel only scrolls up and down
+        onWheel={(e) => {
+          if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
+        }}
         className={cn(
-          "flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-2.5 sm:px-4 scrollbar-hide",
+          "flex gap-2 overflow-x-auto overscroll-contain px-3 py-2.5 sm:px-4 scrollbar-hide",
           "[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]"
         )}
       >

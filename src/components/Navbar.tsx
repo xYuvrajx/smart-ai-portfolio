@@ -13,7 +13,7 @@ export default function Navbar() {
         <div className="flex h-11 items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-2 text-terminal-text hover:text-terminal-green transition-colors"
+            className="flex items-center gap-2 py-2 text-terminal-text hover:text-terminal-green transition-colors"
           >
             <Terminal size={20} className="text-terminal-green" />
             <span className="font-mono text-sm hidden sm:inline">

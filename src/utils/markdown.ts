@@ -80,12 +80,17 @@ export async function getAllPostIds(): Promise<{ id: string }[]> {
 export interface Heading {
   id: string;
   text: string;
+  offset: number;
 }
 
-// ids are built the same way as in MarkdownContent
+// MarkdownContent finds a heading's id by its offset in the post
 export function getHeadings(content: string): Heading[] {
+  const slugs: string[] = [];
   return [...content.matchAll(/^## (.+)$/gm)].map((match) => {
     const text = match[1].replace(/[*`]/g, '').trim();
-    return { id: text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''), text };
+    const slug = text.toLowerCase().replace(/\s+/g, '-').replace(/[^\p{L}\p{M}\p{N}_-]/gu, '');
+    const repeats = slugs.filter((s) => s === slug).length;
+    slugs.push(slug);
+    return { id: repeats ? `${slug}-${repeats + 1}` : slug, text, offset: match.index };
   });
 }

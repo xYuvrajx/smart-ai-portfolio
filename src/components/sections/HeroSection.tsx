@@ -53,7 +53,7 @@ export default function HeroSection() {
     <div className="h-full bento-card p-3 md:p-3.5 lg:p-4 xl:p-5 flex flex-col relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-terminal-green/5 via-transparent to-terminal-cyan/5" />
       <div className="absolute top-0 right-0 w-64 h-64 bg-terminal-green/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-      
+
       {/* profile image */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
@@ -87,7 +87,7 @@ export default function HeroSection() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terminal-green opacity-75" />
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-terminal-green" />
             </span>
-            <span className="text-[8px] md:text-[9px] lg:text-[10px] font-medium text-terminal-green">
+            <span className="text-[10px] md:text-[9px] lg:text-[10px] font-medium text-terminal-green">
               {personalInfo.availability.message}
             </span>
           </span>
@@ -132,7 +132,7 @@ export default function HeroSection() {
           )}
           <a
             href={`mailto:${personalInfo.email}`}
-            className="flex items-center gap-1 hover:text-terminal-cyan transition-colors min-w-0"
+            className="flex items-center gap-1 py-2 -my-2 hover:text-terminal-cyan transition-colors min-w-0"
           >
             <Mail className="w-3 h-3 text-terminal-cyan flex-shrink-0" />
             <span className="truncate">{personalInfo.email}</span>
@@ -143,7 +143,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="text-terminal-muted text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] xl:text-xs leading-relaxed flex-shrink-0"
+          className="text-terminal-muted text-xs md:text-[10px] lg:text-[11px] xl:text-xs leading-relaxed flex-shrink-0"
         >
           {heroContent.description}
         </motion.p>
@@ -169,12 +169,13 @@ export default function HeroSection() {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 rounded-lg
+                className="flex items-center justify-center w-9 h-9 md:w-8 md:h-8 lg:w-9 lg:h-9 rounded-lg
                            bg-inner-card-bg border border-inner-card-border
                            hover:bg-terminal-green/10 hover:border-terminal-green/50
                            text-terminal-muted hover:text-terminal-green
                            transition-all duration-300 icon-glow"
                 aria-label={link.name}
+                title={link.name}
               >
                 <Icon className="w-3.5 h-3.5 md:w-4 md:h-4" />
               </Link>

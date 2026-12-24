@@ -21,12 +21,11 @@ const statusLabels = {
 
 export default function ProductsSection() {
   return (
-    // md+: one row, 2/3/4 cards visible at md/lg/xl, the rest by horizontal scroll
+    // md+: one row, 2/3/4 cards and the edge of the next one at md/lg/xl, the rest by horizontal scroll
     <div className="h-full flex flex-col md:flex-row gap-2.5 overflow-y-auto md:overflow-y-hidden md:overflow-x-auto md:snap-x md:snap-mandatory products-scrollbar">
       {projects.map((project, index) => {
-        const href = project.url || project.githubUrl || "#";
         // separate code link only when the card points somewhere else
-        const repoUrl = project.githubUrl && project.githubUrl !== href ? project.githubUrl : undefined;
+        const repoUrl = project.githubUrl !== project.url ? project.githubUrl : undefined;
 
         return (
           <motion.div
@@ -34,41 +33,39 @@ export default function ProductsSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 + index * 0.1 }}
-            className="group relative flex-shrink-0 md:snap-start md:w-[calc((100%-0.625rem)/2)] lg:w-[calc((100%-1.25rem)/3)] xl:w-[calc((100%-1.875rem)/4)] h-[280px] sm:h-[320px] md:h-full"
+            className="group relative flex-shrink-0 md:snap-start md:w-[calc((100%-0.625rem)/2.15)] lg:w-[calc((100%-1.25rem)/3.15)] xl:w-[calc((100%-1.875rem)/4.15)] h-[280px] sm:h-[320px] md:h-full"
           >
             <Link
-              href={href}
+              href={project.url}
               target="_blank"
               rel="noopener noreferrer"
               className="block h-full rounded-2xl border border-card-theme-border bg-products-bg overflow-hidden hover:border-terminal-green/30 transition-all duration-500 relative"
             >
-              <div className="absolute inset-0 flex items-center justify-center p-3 pb-28">
-                {project.image ? (
-                  <div className="absolute inset-0 overflow-hidden">
-                    <Image
-                      src={project.image}
-                      alt={`${project.name} preview`}
-                      fill
-                      sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                      priority={index < 4}
-                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500 opacity-90"
-                    />
-                  </div>
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-terminal-green/10 to-terminal-cyan/10" />
-                )}
-              </div>
+              {project.image ? (
+                <div className="absolute inset-0 overflow-hidden">
+                  <Image
+                    src={project.image}
+                    alt={`${project.name} preview`}
+                    fill
+                    sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    priority={index < 4}
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500 opacity-90"
+                  />
+                </div>
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-terminal-green/10 to-terminal-cyan/10" />
+              )}
 
               <div className="absolute inset-0 bg-gradient-to-t from-products-overlay via-products-overlay/95 via-45% md:via-products-overlay/80 md:via-35% to-transparent" />
 
               <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
                 <span
-                  className={`px-2 py-0.5 text-[8px] lg:text-[9px] font-medium rounded-full border backdrop-blur-sm ${statusColors[project.status]}`}
+                  className={`px-2 py-0.5 text-[10px] md:text-[8px] lg:text-[9px] font-medium rounded-full border backdrop-blur-sm ${statusColors[project.status]}`}
                 >
                   {statusLabels[project.status]}
                 </span>
                 {index === 0 && (
-                  <span className="px-2 py-0.5 text-[8px] lg:text-[9px] text-gray-700 dark:text-foreground/80 bg-white/70 dark:bg-white/10 backdrop-blur-sm rounded-full border border-black/10 dark:border-white/10">
+                  <span className="px-2 py-0.5 text-[10px] md:text-[8px] lg:text-[9px] text-gray-700 dark:text-foreground/80 bg-white/70 dark:bg-white/10 backdrop-blur-sm rounded-full border border-black/10 dark:border-white/10">
                     Featured
                   </span>
                 )}
@@ -76,7 +73,7 @@ export default function ProductsSection() {
 
               {/* arrow sits left of the GitHub button when there is one */}
               <div
-                className={`absolute top-3 ${repoUrl ? "right-11" : "right-3"} w-7 h-7 rounded-lg bg-white/70 dark:bg-white/10 backdrop-blur-sm border border-black/10 dark:border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10`}
+                className={`absolute top-3 ${repoUrl ? "right-14 md:right-11" : "right-3"} w-7 h-7 rounded-lg bg-white/70 dark:bg-white/10 backdrop-blur-sm border border-black/10 dark:border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10`}
               >
                 <ArrowUpRight
                   size={14}
@@ -99,7 +96,7 @@ export default function ProductsSection() {
                     return (
                       <span
                         key={tech}
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[7px] lg:text-[8px] font-medium rounded
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] md:text-[8px] font-medium rounded
                                    bg-white/80 dark:bg-white/10 border border-black/10 dark:border-white/10
                                    text-gray-700 dark:text-terminal-cyan backdrop-blur-sm"
                       >
@@ -109,7 +106,7 @@ export default function ProductsSection() {
                     );
                   })}
                   {project.tech.length > 3 && (
-                    <span className="px-1 py-0.5 text-[7px] lg:text-[8px] text-foreground/70 dark:text-foreground/50">
+                    <span className="px-1 py-0.5 border border-transparent text-[10px] md:text-[8px] text-foreground/70 dark:text-foreground/50">
                       +{project.tech.length - 3}
                     </span>
                   )}
@@ -125,7 +122,7 @@ export default function ProductsSection() {
                 rel="noopener noreferrer"
                 aria-label={`${project.name} source code on GitHub`}
                 title="Source code on GitHub"
-                className="absolute top-3 right-3 z-20 w-7 h-7 rounded-lg bg-white/70 dark:bg-white/10 backdrop-blur-sm border border-black/10 dark:border-white/10 flex items-center justify-center text-foreground hover:text-terminal-green transition-colors"
+                className="absolute top-3 right-3 z-20 w-9 h-9 md:w-7 md:h-7 rounded-lg bg-white/70 dark:bg-white/10 backdrop-blur-sm border border-black/10 dark:border-white/10 flex items-center justify-center text-foreground hover:text-terminal-green transition-colors"
               >
                 <Github size={14} />
               </a>

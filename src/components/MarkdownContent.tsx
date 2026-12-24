@@ -1,36 +1,23 @@
-"use client"
-
-import React, { useEffect } from 'react';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/cjs/styles/prism';
 import remarkGfm from 'remark-gfm';
 import { Components } from 'react-markdown';
+import { getHeadings } from '@/utils/markdown';
 
 interface MarkdownContentProps {
   content: string;
 }
 
 const MarkdownContent: React.FC<MarkdownContentProps> = ({ content }) => {
-  // heading ids for the table of contents
-  useEffect(() => {
-    const article = document.querySelector('article .prose');
-    if (!article) return;
-
-    const headings = article.querySelectorAll('h1, h2, h3, h4, h5, h6');
-    headings.forEach(heading => {
-      if (!heading.id) {
-        const id = heading.textContent?.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
-        heading.id = id;
-      }
-    });
-  }, [content]);
+  const headings = getHeadings(content);
 
   const components: Components = {
     code({ node, className, children, ...props }) {
       const match = /language-(\w+)/.exec(className || '');
       const isInline = !className || !match;
-      
+
       return isInline ? (
         <code className="bg-gray-800 text-gray-200 rounded px-1 py-0.5 before:content-none after:content-none" {...props}>
           {children}
@@ -45,6 +32,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = ({ content }) => {
               borderRadius: '0.375rem',
               background: '#1e1e1e',
             }}
+            tabIndex={0}
             codeTagProps={{ style: { background: 'transparent' } }}
           >
             {String(children).replace(/\n$/, '')}
@@ -53,7 +41,13 @@ const MarkdownContent: React.FC<MarkdownContentProps> = ({ content }) => {
       );
     },
     h1: ({ node, ...props }) => <h1 className="text-4xl font-bold my-6" {...props} />,
-    h2: ({ node, ...props }) => <h2 className="text-xl md:text-2xl lg:text-3xl font-semibold my-5" {...props} />,
+    h2: ({ node, ...props }) => (
+      <h2
+        id={headings.find((h) => h.offset === node?.position?.start.offset)?.id}
+        className="text-xl md:text-2xl lg:text-3xl font-semibold my-5"
+        {...props}
+      />
+    ),
     h3: ({ node, ...props }) => <h3 className="text-lg md:text-xl lg:text-2xl font-semibold my-4" {...props} />,
     p: ({ node, ...props }) => <p className="my-4 leading-relaxed" {...props} />,
     ul: ({ node, ...props }) => <ul className="list-disc pl-6 my-4 space-y-2" {...props} />,
@@ -67,7 +61,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = ({ content }) => {
       <pre className="my-4 p-0 bg-transparent" {...props} />
     ),
     table: ({ node, ...props }) => (
-      <div className="overflow-x-auto my-4">
+      <div className="overflow-x-auto my-4" tabIndex={0}>
         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" {...props} />
       </div>
     ),

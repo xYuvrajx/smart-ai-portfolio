@@ -35,11 +35,13 @@ export interface ChainLimits {
   fastWaitMs: number;
   // the last model left to try gets at least this long: there's nothing to switch to
   lastResortWaitMs: number;
+  // longest pause between two pieces of an answer
+  idleMs: number;
 }
 
-export const LIMITS: ChainLimits = { bestPhaseMs: 6_000, minBestTryMs: 3_000, fastWaitMs: 5_000, lastResortWaitMs: 10_000 };
+export const LIMITS: ChainLimits = { bestPhaseMs: 6_000, minBestTryMs: 3_000, fastWaitMs: 5_000, lastResortWaitMs: 10_000, idleMs: 15_000 };
 
-export type FailureKind = 'daily-quota' | 'rate-limit' | 'overloaded' | 'bad-request' | 'slow' | 'other';
+export type FailureKind = 'daily-quota' | 'rate-limit' | 'overloaded' | 'bad-request' | 'slow' | 'empty' | 'other';
 
 // how long a failed model is skipped on later messages (daily quota: see dailyQuotaCooldownMs)
 export const COOLDOWN_MS: Record<Exclude<FailureKind, 'daily-quota'>, number> = {
@@ -47,6 +49,7 @@ export const COOLDOWN_MS: Record<Exclude<FailureKind, 'daily-quota'>, number> = 
   overloaded: 2 * 60_000,
   slow: 2 * 60_000,
   'bad-request': 30 * 60_000,
+  empty: 0, // a blocked question, not a broken model
   other: 2 * 60_000,
 };
 
@@ -92,9 +95,12 @@ export class SlowModelError extends Error {
   }
 }
 
+const EMPTY_RESPONSE = 'empty response';
+
 export function classifyError(error: unknown): { kind: FailureKind; retryAfterMs?: number } {
   if (error instanceof SlowModelError) return { kind: 'slow' };
   const e = (error ?? {}) as { statusCode?: number; responseBody?: string; message?: string };
+  if (e.message === EMPTY_RESPONSE) return { kind: 'empty' };
   const status = e.statusCode;
   const text = `${e.responseBody ?? ''} ${e.message ?? String(error)}`;
   if (status === 429 || /quota|rate.?limit|RESOURCE_EXHAUSTED/i.test(text)) {
@@ -223,7 +229,8 @@ export async function runChain(opts: {
     const step: ChainStep = { model: model.id, thinking: thinkingLabel(model.thinking), result: 'other', startMs: elapsed, waitMs };
     steps.push(step);
     const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(new SlowModelError(model.id, waitMs)), waitMs);
+    const stopAfter = (ms: number) => setTimeout(() => abort.abort(new SlowModelError(model.id, ms)), ms);
+    let timer = stopAfter(waitMs);
     const onLeave = () => abort.abort(signal?.reason);
     signal?.addEventListener('abort', onLeave);
     const t0 = now();
@@ -231,15 +238,16 @@ export async function runChain(opts: {
     try {
       for await (const text of attempt(model, abort.signal)) {
         if (!text) continue;
+        clearTimeout(timer);
+        timer = stopAfter(limits.idleMs);
         if (!started) {
-          clearTimeout(timer);
           started = true;
           step.firstWordMs = now() - start;
           log(`[chat] "${model.id}" first text after ${now() - t0} ms (${now() - start} ms since request)`);
         }
         emit(text);
       }
-      if (!started) throw abort.signal.aborted ? abort.signal.reason : new Error('empty response');
+      if (!started) throw abort.signal.aborted ? abort.signal.reason : new Error(EMPTY_RESPONSE);
       cooldowns.delete(model.id);
       Object.assign(step, { result: 'answered', tookMs: now() - t0 });
       return done({ ok: true, modelId: model.id, firstWordMs: step.firstWordMs! });

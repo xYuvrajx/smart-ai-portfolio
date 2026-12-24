@@ -15,6 +15,7 @@ interface AgentInputProps {
 
 // about five lines
 const MAX_INPUT_HEIGHT = 128;
+const MAX_INPUT_CHARS = 1000;
 
 export default function AgentInput({ value, onChange, onSend, onStop, isLoading, inputRef }: AgentInputProps) {
   const canSend = value.trim().length > 0 && !isLoading;
@@ -54,11 +55,17 @@ export default function AgentInput({ value, onChange, onSend, onStop, isLoading,
           placeholder="Ask me anything..."
           aria-label="Ask Yuvraj's AI a question"
           enterKeyHint="send"
-          maxLength={1000}
+          maxLength={MAX_INPUT_CHARS}
           // 16px text on touch screens: iOS Safari zooms the page into any input with smaller text
           className="flex-1 min-w-0 resize-none bg-transparent py-1.5 text-base leading-6 [@media(pointer:fine)]:text-sm text-terminal-text placeholder:text-terminal-muted/60 outline-none scrollbar-hide"
           style={{ maxHeight: MAX_INPUT_HEIGHT }}
         />
+
+        {value.length >= MAX_INPUT_CHARS - 100 && (
+          <span className="flex-shrink-0 py-2.5 text-xs text-terminal-muted">
+            {value.length}/{MAX_INPUT_CHARS}
+          </span>
+        )}
 
         {isLoading ? (
           <button

@@ -45,9 +45,10 @@ type TerminalLine =
   | { type: "prompt"; text: string }
   | { type: "output"; text: string; color?: string }
   | { type: "item"; name: string; detail: string }
+  | { type: "list"; names: string[] }
   | { type: "blank" };
 
-// all from the resume; "item" lines are two columns that wrap on narrow screens
+// all from the resume; "item" lines are two columns, stacked on tablets where the card is narrow
 const terminalLines: TerminalLine[] = [
   { type: "prompt", text: "whoami" },
   { type: "output", text: "yuvraj · software engineer", color: "text-orange-600 dark:text-orange-400" },
@@ -63,7 +64,7 @@ const terminalLines: TerminalLine[] = [
   { type: "item", name: "rails-pipelines", detail: "28M+ prospect records" },
   { type: "blank" },
   { type: "prompt", text: "ls ~/projects" },
-  { type: "output", text: "payments-platform  feature-flags  docs-assistant  n8n-automation", color: "text-terminal-cyan" },
+  { type: "list", names: ["payments-platform", "feature-flags", "docs-assistant", "n8n-automation"] },
 ];
 
 export default function AgenticSection() {
@@ -128,7 +129,7 @@ export default function AgenticSection() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terminal-green opacity-75" />
             <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-terminal-green" />
           </span>
-          <span className="text-[8px] font-mono text-terminal-green">LIVE</span>
+          <span className="text-[10px] md:text-[8px] font-mono text-terminal-green">LIVE</span>
         </div>
       </div>
 
@@ -156,9 +157,15 @@ export default function AgenticSection() {
                 <span className="text-terminal-text">{line.text}</span>
               </div>
             ) : line.type === "item" ? (
-              <div className="pl-3 flex flex-wrap gap-x-3 text-terminal-green">
-                <span className="min-w-[22ch]">{"\u2714"} {line.name}</span>
+              <div className="pl-3 grid grid-cols-[22ch_1fr] md:max-lg:grid-cols-1 gap-x-3 text-terminal-green">
+                <span className="whitespace-nowrap">{"\u2714"} {line.name}</span>
                 <span className="text-terminal-muted">{line.detail}</span>
+              </div>
+            ) : line.type === "list" ? (
+              <div className="pl-3 flex flex-wrap gap-x-3 text-terminal-cyan">
+                {line.names.map((name) => (
+                  <span key={name} className="whitespace-nowrap">{name}</span>
+                ))}
               </div>
             ) : (
               <span className={`pl-3 whitespace-pre-wrap ${line.color || "text-terminal-muted"}`}>
@@ -184,7 +191,7 @@ export default function AgenticSection() {
       <div className="flex-shrink-0 border-t border-inner-card-border bg-inner-card-bg">
         <div className="px-3 pt-1.5 pb-1 flex items-center gap-1.5">
           <Sparkles size={9} className="text-terminal-green" />
-          <span className="text-[8px] font-semibold uppercase tracking-widest text-terminal-muted">
+          <span className="text-[10px] md:text-[8px] font-semibold uppercase tracking-widest text-terminal-muted">
             AI &amp; Tools
           </span>
         </div>
@@ -203,7 +210,7 @@ export default function AgenticSection() {
                 <Icon size={11} className={`${tool.color} flex-shrink-0`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <span className={`text-[8px] lg:text-[9px] font-bold ${tool.color}`}>
+                    <span className={`text-[10px] md:text-[8px] lg:text-[9px] font-bold ${tool.color}`}>
                       {tool.name}
                     </span>
                     <span className="text-[7px] text-terminal-muted/60 font-mono hidden lg:inline">

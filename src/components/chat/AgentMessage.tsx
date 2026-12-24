@@ -1,5 +1,6 @@
 "use client";
 
+import { aiConfig } from "@/config/ai";
 import { cn } from "@/lib/utils";
 import { Bot, Github } from "lucide-react";
 import { memo, type ReactNode } from "react";
@@ -20,6 +21,8 @@ function textOf(children: ReactNode): string {
 // defined once, not per render: messages re-render on every streamed chunk
 const markdownComponents: Components = {
   a: ({ node, href, children, ...props }) => {
+    // chat commands like /projects are not pages, only /blog is
+    if (href && href !== "/blog" && Object.hasOwn(aiConfig.slashCommands, href)) return <>{children}</>;
     // new tab, to keep the conversation open
     const isMail = !!href?.startsWith("mailto:");
     const isGithub = !!href?.includes("github.com") && textOf(children).trim().toLowerCase() === "github";
@@ -53,7 +56,7 @@ const markdownComponents: Components = {
       return (
         <code
           {...props}
-          className="px-1.5 py-0.5 rounded bg-surface-elevated/50 text-terminal-cyan text-xs font-mono [overflow-wrap:anywhere]"
+          className="px-1 py-0.5 rounded bg-surface-elevated/50 text-terminal-cyan text-xs font-mono [overflow-wrap:anywhere]"
         >
           {children}
         </code>
@@ -79,11 +82,11 @@ const markdownComponents: Components = {
   th: ({ node, ...props }) => (
     <th
       {...props}
-      className="border-b border-card-theme-border px-2 py-1.5 text-left font-semibold text-terminal-green"
+      className="border-b border-card-theme-border px-2 py-1.5 text-left font-semibold text-terminal-green [&_a]:break-words"
     />
   ),
   td: ({ node, ...props }) => (
-    <td {...props} className="border-b border-card-theme-border px-2 py-1.5 align-top" />
+    <td {...props} className="border-b border-card-theme-border px-2 py-1.5 align-top [&_a]:break-words" />
   ),
   h1: ({ node, ...props }) => (
     <h1 {...props} className="text-base font-bold text-terminal-green mb-2 mt-3 first:mt-0" />

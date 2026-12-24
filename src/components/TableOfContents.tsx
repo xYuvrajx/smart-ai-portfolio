@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Heading } from '@/utils/markdown';
@@ -34,41 +35,39 @@ export default function TableOfContents({ headings, className }: TableOfContents
 
   return (
     <div className={cn('table-of-contents', className)}>
-      <div 
+      <div
         className="flex items-center justify-between cursor-pointer pb-2 border-b border-gray-200 dark:border-gray-700"
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
         <h2 className="text-lg font-semibold">Table of Contents</h2>
-        <button className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+        <button
+          type="button"
+          aria-label="Toggle table of contents"
+          aria-expanded={!isCollapsed}
+          className="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        >
           {isCollapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </button>
       </div>
-      
+
       {!isCollapsed && (
-        <nav className="text-sm mt-2 max-h-[calc(100vh-200px)] overflow-y-auto">
+        <nav aria-label="Table of contents" className="text-sm mt-2 max-h-[calc(100vh-200px)] overflow-y-auto">
           <ul className="space-y-1">
             {headings.map((heading) => (
-              <li 
+              <li
                 key={heading.id}
-                className="transition-colors duration-200 py-0.5 text-sm ml-2"
+                className="transition-colors duration-200 text-sm ml-2"
               >
-                <a
+                <Link
                   href={`#${heading.id}`}
                   className={cn(
-                    'block hover:text-blue-600 dark:hover:text-blue-400 text-xs truncate group relative',
+                    'block py-1.5 lg:py-0.5 hover:text-blue-600 dark:hover:text-blue-400 text-xs truncate',
                     activeId === heading.id ? 'text-blue-600 dark:text-blue-400 font-medium' : 'text-gray-700 dark:text-gray-300'
                   )}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(heading.id)?.scrollIntoView({ behavior: 'smooth' });
-                  }}
                   title={heading.text}
                 >
-                  <span>{heading.text}</span>
-                  <span className="absolute left-0 top-full bg-gray-800 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 pointer-events-none w-48 whitespace-normal">
-                    {heading.text}
-                  </span>
-                </a>
+                  {heading.text}
+                </Link>
               </li>
             ))}
           </ul>

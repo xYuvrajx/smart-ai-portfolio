@@ -51,23 +51,23 @@ export async function generateMetadata({
   };
 }
 
-// covers are in /images/blogs; falls back to /images/<id>.png, then to a CSS banner
+// covers are in /images/blogs; a post without one gets a CSS banner
 function getCoverImage(id: string) {
   const coverExts = ["png", "jpg", "jpeg", "webp"];
-  return [
-    ...coverExts.map((ext) => ({
+  return coverExts
+    .map((ext) => ({
       file: path.join(process.cwd(), "public", "images", "blogs", `${id}.${ext}`),
       url: `/images/blogs/${id}.${ext}`,
-    })),
-    { file: path.join(process.cwd(), "public", "images", `${id}.png`), url: `/images/${id}.png` },
-  ].find((c) => fs.existsSync(c.file));
+    }))
+    .find((c) => fs.existsSync(c.file));
 }
 
-async function getRelatedPosts(currentPostId: string, category: string) {
+// the newest posts when nothing else is in the category
+async function getMorePosts(currentPostId: string, category: string) {
   const allPosts = await getSortedPostsData();
-  return allPosts
-    .filter((post) => post.id !== currentPostId && post.category === category)
-    .slice(0, 3);
+  const otherPosts = allPosts.filter((post) => post.id !== currentPostId);
+  const sameCategory = otherPosts.filter((post) => post.category === category);
+  return (sameCategory.length > 0 ? sameCategory : otherPosts).slice(0, 3);
 }
 
 export default async function BlogPost({
@@ -82,21 +82,23 @@ export default async function BlogPost({
     notFound();
   }
 
-  const relatedPosts = await getRelatedPosts(id, postData.category);
+  const morePosts = await getMorePosts(id, postData.category);
   const coverImage = getCoverImage(id);
   const headings = getHeadings(postData.content);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 pb-20">
-      <Link href="/blog" className="inline-flex items-center gap-2 text-terminal-muted hover:text-terminal-green transition-colors mb-6 font-mono text-sm" >
-        <ArrowLeft size={16} /> <span>cd ~/blogs</span>
-      </Link>
+      <div className="max-w-3xl mx-auto lg:mx-0">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-terminal-muted hover:text-terminal-green transition-colors py-1 mb-5 font-mono text-sm">
+          <ArrowLeft size={16} /> <span>cd ~/blogs</span>
+        </Link>
 
-      <div className="flex items-center gap-2 mb-6 font-mono text-sm text-terminal-muted">
-        <Terminal size={16} className="shrink-0 text-terminal-green" />
-        <span className="min-w-0 [overflow-wrap:anywhere]">
-          cat src/content/posts/<span className="text-terminal-cyan">{id}</span>.md
-        </span>
+        <div className="flex items-center gap-2 mb-6 font-mono text-sm text-terminal-muted">
+          <Terminal size={16} className="shrink-0 text-terminal-green" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            cat src/content/posts/<span className="text-terminal-cyan">{id}</span>.md
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8">
@@ -152,9 +154,7 @@ export default async function BlogPost({
           </div>
 
           <article className="overflow-hidden">
-            <div className="prose prose-invert prose-terminal max-w-none">
-              <MarkdownContent content={postData.content} />
-            </div>
+            <MarkdownContent content={postData.content} />
 
             <div className="mt-12 pt-8 border-t border-terminal-border">
               <h3 className="text-lg font-semibold mb-4 text-terminal-text font-mono">
@@ -174,13 +174,13 @@ export default async function BlogPost({
               </div>
             </div>
 
-            {relatedPosts.length > 0 && (
+            {morePosts.length > 0 && (
               <div className="mt-12 pt-8 border-t border-terminal-border">
                 <h3 className="text-lg font-semibold mb-4 text-terminal-text font-mono">
-                  # Related Posts
+                  # More Posts
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {relatedPosts.map((post) => (
+                  {morePosts.map((post) => (
                     <Link
                       key={post.id}
                       href={`/blog/${post.id}`}
@@ -223,6 +223,10 @@ export default async function BlogPost({
                 </div>
               </div>
             </div>
+
+            <Link href="/blog" className="inline-flex items-center gap-2 text-terminal-muted hover:text-terminal-green transition-colors py-1 mt-8 font-mono text-sm">
+              <ArrowLeft size={16} /> <span>cd ~/blogs</span>
+            </Link>
           </article>
         </div>
 

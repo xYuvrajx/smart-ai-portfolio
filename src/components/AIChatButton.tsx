@@ -15,7 +15,11 @@ export default function AIChatButton() {
         type="button"
         // AgentChat's click-outside check skips this button
         data-chat-toggle
-        onClick={() => setChatBoxOpen((open) => !open)}
+        onClick={(e) => {
+          // the second click of a double click would close it again
+          if (e.detail > 1) return;
+          setChatBoxOpen((open) => !open);
+        }}
         className={cn(
           "fixed bottom-6 right-4 z-50 group rounded-full",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green focus-visible:ring-offset-2 focus-visible:ring-offset-background",

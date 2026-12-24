@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { aiConfig } from "@/config/ai";
+import { personalInfo } from "@/config/personal";
 import { useChat } from "ai/react";
 import { AlertTriangle, ArrowDown, Bot, RotateCcw, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -19,6 +20,9 @@ const DEFAULT_SIZE = { width: 620, height: 600 };
 
 // where the chat fills the screen: the opposite of the `chat-panel:` variant in tailwind.config.ts
 const PHONE_QUERY = "(max-width: 639px), (max-height: 499px)";
+
+// the route gives up on a silent model after about 26 s
+const NO_REPLY_MS = 40_000;
 
 // useLayoutEffect warns during SSR
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -38,7 +42,7 @@ function useMediaQuery(query: string): boolean {
 // the route's own messages are safe to show; anything else gets a generic line
 function friendlyError(error: Error): string {
   const message = error.message?.trim() ?? "";
-  if (/failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+  if (/failed to fetch|network ?error|load failed|network request failed/i.test(message)) {
     return "Couldn't reach the server. Check your connection and try again.";
   }
   if (/please try again/i.test(message) && message.length <= 160 && !/^[{<]/.test(message)) {
@@ -75,6 +79,9 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
   const [isResizing, setIsResizing] = useState(false);
   const resizeRef = useRef<{ startX: number; startY: number; startWidth: number; startHeight: number } | null>(null);
 
+  // a phone held sideways with the keyboard up
+  const [compact, setCompact] = useState(false);
+
   const [atBottom, setAtBottom] = useState(true);
   const followRef = useRef(false);
   const wasLoadingRef = useRef(false);
@@ -83,6 +90,9 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
   // useChat can't clear its error: "New chat" hides it instead
   const [dismissedError, setDismissedError] = useState<Error | undefined>();
   const visibleError = error && error !== dismissedError && !isLoading ? error : undefined;
+  const errorText = visibleError ? friendlyError(visibleError) : "";
+  // only the daily-limit message has the address in it
+  const dailyLimit = errorText.includes(personalInfo.email);
 
   useEffect(() => {
     if (!open) {
@@ -127,6 +137,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     const update = () => {
       root.style.setProperty("--chat-height", `${viewport.height}px`);
       root.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
+      setCompact(viewport.height < 320);
     };
     update();
     viewport.addEventListener("resize", update);
@@ -136,6 +147,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       viewport.removeEventListener("scroll", update);
       root.style.removeProperty("--chat-height");
       root.style.removeProperty("--chat-top");
+      setCompact(false);
     };
   }, [open, isPhone]);
 
@@ -157,6 +169,19 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       if (!closedByBack && window.history.state?.chatOpen) window.history.back();
     };
   }, [open, isPhone, onClose]);
+
+  // a reload or the Forward button can land on that entry with the chat closed: step back off it
+  useEffect(() => {
+    const leaveChatEntry = () => {
+      if (window.history.state?.chatOpen) window.history.back();
+    };
+    const timer = window.setTimeout(leaveChatEntry);
+    window.addEventListener("popstate", leaveChatEntry);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("popstate", leaveChatEntry);
+    };
+  }, []);
 
   // touch screens focus the panel, not the input: the keyboard would pop up over the welcome screen
   useEffect(() => {
@@ -220,7 +245,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [isResizing, dimensions]);
+  }, [isResizing]);
 
   const updateAtBottom = useCallback(() => {
     const el = scrollRef.current;
@@ -318,6 +343,12 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
 
   const lastMessageIsUser = messages[messages.length - 1]?.role === "user";
 
+  useEffect(() => {
+    if (!isLoading || !lastMessageIsUser) return;
+    const timer = window.setTimeout(stop, NO_REPLY_MS);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, lastMessageIsUser, stop]);
+
   return (
     <div
       ref={rootRef}
@@ -391,7 +422,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                 <h2 id="ai-chat-title" className="truncate text-sm font-medium text-foreground">
                   Yuvraj&apos;s AI
                 </h2>
-                <p className="truncate text-xs text-terminal-muted">Always online</p>
+                <p className="truncate text-xs text-terminal-muted">{dailyLimit ? "Daily limit reached" : "Always online"}</p>
               </div>
             </div>
 
@@ -415,7 +446,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
           </div>
         </div>
 
-        <QuickActions onCommand={send} disabled={isLoading} />
+        {!compact && <QuickActions onCommand={send} disabled={isLoading} />}
 
         {/* messages */}
         <div className="relative flex-1 min-h-0">
@@ -430,12 +461,16 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
             onTouchMove={stopFollowing}
             onPointerDown={stopFollowing}
             onKeyDown={stopFollowing}
-            className="chat-scrollbar relative h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-4 space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terminal-green/50"
+            className={cn(
+              "chat-scrollbar relative h-full overflow-y-auto overscroll-contain px-3 sm:px-4 space-y-4",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terminal-green/50",
+              compact ? "py-1" : "py-4"
+            )}
           >
             {messages.length === 0 ? (
               // min-h-full, not h-full: on a short screen the welcome screen scrolls instead of being cut off
               <div className="flex min-h-full flex-col items-center justify-center gap-5 py-2 text-center animate-slide-up-fade">
-                <div className="relative">
+                <div className={cn("relative", compact && "hidden")}>
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-terminal-green/20 to-terminal-cyan/20 flex items-center justify-center border border-terminal-green/30 animate-float">
                     <Bot size={30} className="text-terminal-green" />
                   </div>
@@ -475,7 +510,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                 <div className="px-3 py-2 rounded-lg bg-foreground/5 border border-card-theme-border">
                   <p className="text-xs text-terminal-muted">
                     <span className="text-terminal-cyan">Pro tip:</span> Try typing{" "}
-                    <code className="px-1.5 py-0.5 rounded bg-terminal-green/10 text-terminal-green text-[10px]">
+                    <code className="px-1.5 py-0.5 rounded bg-terminal-green/10 text-terminal-green text-xs">
                       sudo hire yuvraj
                     </code>
                   </p>
@@ -538,14 +573,25 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                     className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-400 sm:ml-11"
                   >
                     <AlertTriangle size={14} aria-hidden="true" className="mt-0.5 flex-shrink-0" />
-                    <p className="flex-1 leading-relaxed">{friendlyError(visibleError)}</p>
-                    <button
-                      type="button"
-                      onClick={retry}
-                      className="flex-shrink-0 rounded-md border border-red-500/30 px-2.5 py-1 font-medium transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
-                    >
-                      Retry
-                    </button>
+                    {dailyLimit ? (
+                      <p className="min-w-0 flex-1 leading-relaxed break-words">
+                        {errorText.split(personalInfo.email)[0]}
+                        <a href={`mailto:${personalInfo.email}`} className="font-medium underline underline-offset-2">
+                          {personalInfo.email}
+                        </a>
+                      </p>
+                    ) : (
+                      <>
+                        <p className="flex-1 leading-relaxed">{errorText}</p>
+                        <button
+                          type="button"
+                          onClick={retry}
+                          className="flex-shrink-0 rounded-md border border-red-500/30 px-2.5 py-1 font-medium transition-colors hover:bg-red-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
+                        >
+                          Retry
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </>

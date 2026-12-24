@@ -30,8 +30,8 @@ const easterEggs: Record<string, string> = {
   "sudo hire yuvraj": `
 \`\`\`bash
 $ sudo hire yuvraj
-[sudo] verifying recruiter credentials... ✓
-[███████████████████████████] 100%
+[sudo] verifying recruiter... ✓
+[███████████████] 100%
 
 ✅ HIRE REQUEST APPROVED
 \`\`\`
