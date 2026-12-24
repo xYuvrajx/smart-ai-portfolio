@@ -3,64 +3,30 @@
 import React, { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-
-interface TOCItem {
-  id: string;
-  text: string;
-  level: number;
-}
+import type { Heading } from '@/utils/markdown';
 
 interface TableOfContentsProps {
+  headings: Heading[];
   className?: string;
 }
 
-export default function TableOfContents({ className }: TableOfContentsProps) {
-  const [headings, setHeadings] = useState<TOCItem[]>([]);
+export default function TableOfContents({ headings, className }: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
-    // Find all headings in the article content
-    const article = document.querySelector('article');
-    if (!article) return;
+    const updateActive = () => {
+      const passed = headings.filter(({ id }) => {
+        const element = document.getElementById(id);
+        return element && element.getBoundingClientRect().top <= 180;
+      });
+      setActiveId(passed.at(-1)?.id ?? '');
+    };
 
-    const elements = Array.from(article.querySelectorAll('h1, h2, h3, h4, h5, h6'));
-    
-    // Filter out headings that are part of the TOC itself
-    const headingElements = elements.filter(el => !el.closest('.table-of-contents'));
-    
-    const items: TOCItem[] = headingElements.map(element => {
-      // Ensure each heading has an id
-      if (!element.id) {
-        const id = element.textContent?.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
-        element.id = id;
-      }
-      
-      return {
-        id: element.id,
-        text: element.textContent || '',
-        level: parseInt(element.tagName.substring(1), 10),
-      };
-    });
-
-    setHeadings(items);
-
-    // Set up intersection observer to highlight active heading
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -80% 0px' }
-    );
-
-    headingElements.forEach(element => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, []);
+    updateActive();
+    window.addEventListener('scroll', updateActive);
+    return () => window.removeEventListener('scroll', updateActive);
+  }, [headings]);
 
   if (headings.length === 0) {
     return null;
@@ -84,15 +50,7 @@ export default function TableOfContents({ className }: TableOfContentsProps) {
             {headings.map((heading) => (
               <li 
                 key={heading.id}
-                className={cn(
-                  'transition-colors duration-200 py-0.5 text-sm',
-                  heading.level === 1 && 'ml-0',
-                  heading.level === 2 && 'ml-2',
-                  heading.level === 3 && 'ml-3',
-                  heading.level === 4 && 'ml-4',
-                  heading.level === 5 && 'ml-5',
-                  heading.level === 6 && 'ml-6',
-                )}
+                className="transition-colors duration-200 py-0.5 text-sm ml-2"
               >
                 <a
                   href={`#${heading.id}`}

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Terminal, Sparkles, ChevronRight } from "lucide-react";
 import { getTechIcon } from "@/lib/icons";
 
-// The resume's "AI & Tools" skills. Icons come from getTechIcon().
+// the resume's "AI & Tools" skills
 const agenticTools = [
   {
     name: "OpenAI API",
@@ -47,8 +47,7 @@ type TerminalLine =
   | { type: "item"; name: string; detail: string }
   | { type: "blank" };
 
-// Every line here comes from the resume. "item" lines lay out as two columns
-// that wrap cleanly on narrow screens (no space-padding).
+// all from the resume; "item" lines are two columns that wrap on narrow screens
 const terminalLines: TerminalLine[] = [
   { type: "prompt", text: "whoami" },
   { type: "output", text: "yuvraj · software engineer", color: "text-orange-600 dark:text-orange-400" },
@@ -70,9 +69,15 @@ const terminalLines: TerminalLine[] = [
 export default function AgenticSection() {
   const [visibleLines, setVisibleLines] = useState(0);
   const [cursorVisible, setCursorVisible] = useState(true);
+  const reducedMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (reducedMotion) {
+      setVisibleLines(terminalLines.length);
+      return;
+    }
+
     if (visibleLines < terminalLines.length) {
       const delay = terminalLines[visibleLines]?.type === "blank" ? 300 :
                     terminalLines[visibleLines]?.type === "prompt" ? 600 : 150;
@@ -81,7 +86,7 @@ export default function AgenticSection() {
       }, delay);
       return () => clearTimeout(timeout);
     }
-  }, [visibleLines]);
+  }, [visibleLines, reducedMotion]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -90,19 +95,20 @@ export default function AgenticSection() {
   }, [visibleLines]);
 
   useEffect(() => {
+    if (reducedMotion) return;
+
     const interval = setInterval(() => {
       setCursorVisible((prev) => !prev);
     }, 530);
     return () => clearInterval(interval);
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div className="h-full bento-card p-0 flex flex-col overflow-hidden relative">
-      {/* Ambient glow */}
       <div className="absolute -top-10 -right-10 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Terminal Header Bar */}
+      {/* terminal header */}
       <div className="flex items-center justify-between px-3 py-1.5 bg-inner-card-bg border-b border-inner-card-border flex-shrink-0">
         <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-1">
@@ -126,10 +132,13 @@ export default function AgenticSection() {
         </div>
       </div>
 
-      {/* Terminal Body */}
+      {/* terminal body */}
       <div
         ref={scrollRef}
-        className="flex-1 px-3 py-2 font-mono text-[10px] leading-relaxed overflow-y-auto scrollbar-hide min-h-0 relative"
+        tabIndex={0}
+        role="region"
+        aria-label="Terminal output"
+        className="flex-1 px-3 py-2 font-mono text-[10px] leading-relaxed overflow-y-auto chat-scrollbar min-h-0 relative"
       >
         {terminalLines.slice(0, visibleLines).map((line, i) => (
           <motion.div
@@ -159,7 +168,6 @@ export default function AgenticSection() {
           </motion.div>
         ))}
 
-        {/* Blinking cursor at the end */}
         {visibleLines >= terminalLines.length && (
           <div className="flex items-center gap-1 mt-0.5">
             <ChevronRight size={8} className="text-terminal-green flex-shrink-0" />
@@ -172,9 +180,8 @@ export default function AgenticSection() {
         )}
       </div>
 
-      {/* Agentic Tools Strip */}
+      {/* tools strip */}
       <div className="flex-shrink-0 border-t border-inner-card-border bg-inner-card-bg">
-        {/* Section label */}
         <div className="px-3 pt-1.5 pb-1 flex items-center gap-1.5">
           <Sparkles size={9} className="text-terminal-green" />
           <span className="text-[8px] font-semibold uppercase tracking-widest text-terminal-muted">
@@ -182,7 +189,6 @@ export default function AgenticSection() {
           </span>
         </div>
 
-        {/* Tools grid */}
         <div className="grid grid-cols-2 gap-1 px-2 pb-2">
           {agenticTools.map((tool, index) => {
             const Icon = getTechIcon(tool.name);

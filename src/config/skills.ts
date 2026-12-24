@@ -1,8 +1,6 @@
 import type { SkillCategory } from "./types";
 
-// Same categories, order and skills as the resume. Category `icon` is a Lucide
-// icon name (getIcon); each skill's icon comes from getTechIcon(skill.name),
-// both in src/lib/icons.ts.
+// same categories, order and skills as the resume
 export const skillCategories: SkillCategory[] = [
   {
     name: "Languages",

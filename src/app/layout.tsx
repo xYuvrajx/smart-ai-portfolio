@@ -74,15 +74,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="scroll-pt-14 scroll-pb-10" suppressHydrationWarning>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          <div className="h-screen flex flex-col overflow-hidden bg-background text-foreground">
+          <div className="min-h-dvh flex flex-col bg-background text-foreground">
             <Navbar />
-            <main className="flex-1 overflow-hidden">
+            <main className="flex-1">
               {children}
             </main>
             <Footer />

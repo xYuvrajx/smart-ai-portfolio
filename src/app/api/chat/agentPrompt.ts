@@ -1,24 +1,17 @@
 import { personalInfo, projects, experiences, skillCategories, education, socialLinks, background } from '@/config';
 import { getSortedPostsData } from '@/utils/markdown';
 
-// Curated public links for the model (drop UI-only icon fields to save tokens).
 const links = socialLinks.map((l) => `${l.name}: ${l.url}`).join('\n');
 
-// Skills as "Category: a, b, c" lines, in resume order (UI icon names dropped).
 const skills = skillCategories
   .map((c) => `${c.name}: ${c.skills.map((s) => s.name).join(', ')}`)
   .join('\n');
 
-// Reused by the /experience and /education blocks to point users to more detail.
 const linkedinUrl = socialLinks.find((l) => l.name === 'LinkedIn')?.url;
 
-// pitch & availability get their own readable sections below — pull them out of
-// the raw dump so they aren't serialized twice on every request.
+// pitch and availability have their own sections below, keep them out of the raw dump
 const { pitch, availability, ...personalCore } = personalInfo;
 
-// Static portfolio data injected into the system prompt on every request
-// (structured context injection: no retrieval step). Kept as a module constant
-// so it's serialized once at import, not rebuilt per request.
 const portfolioContext = `
 Personal Info:
 ${JSON.stringify(personalCore, null, 2)}
@@ -60,16 +53,10 @@ Education:
 ${JSON.stringify(education, null, 2)}
 `;
 
-/**
- * Build lightweight blog metadata for the model: titles + descriptions + links
- * (never full post bodies) so the bot lists real posts instead of inventing them.
- * Returns '' if there are no posts, or if posts can't be read. Callers gate this
- * behind the /blog command so normal chats stay lean.
- */
+// titles, descriptions and links only, never full post bodies
 export async function getBlogContext(): Promise<string> {
   try {
-    // Only surface the latest few posts — keeps the list tight and the payload
-    // bounded as more posts are added. getSortedPostsData() is newest-first.
+    // the latest five: getSortedPostsData() is newest-first
     const posts = (await getSortedPostsData()).slice(0, 5);
     if (posts.length === 0) return '';
     return `
@@ -86,23 +73,16 @@ export async function getBlogContext(): Promise<string> {
         .map((p) => `- [${p.title}](/blog/${p.id}) — ${p.description}`)
         .join('\n      ')}`;
   } catch (err) {
-    console.error('❌ [chat] Failed to load blog posts for /blog command:', err);
+    console.error('[chat] Failed to load blog posts for /blog command:', err);
     return '';
   }
 }
 
-/**
- * Build a nicely formatted project list for the model: name links to the live
- * site (when one exists), and each entry ends with a GitHub link (the chat UI
- * renders a GitHub icon for links labeled "GitHub"). Returns '' if there are no
- * projects. Callers gate this behind the /projects command.
- */
+// the chat UI renders a GitHub icon for links labeled "GitHub"
 export function getProjectsContext(): string {
-  if (projects.length === 0) return '';
   const list = projects
     .map((p) => {
-      // Name links only to a genuine hosted site (a url that isn't the repo);
-      // the GitHub link is always shown whenever githubUrl is set.
+      // the name links only to a hosted site (a url that isn't the repo)
       const isHosted = !!p.url && p.url !== p.githubUrl;
       const name = isHosted ? `[${p.name}](${p.url})` : p.name;
       const github = p.githubUrl ? ` — [GitHub](${p.githubUrl})` : '';
@@ -124,10 +104,7 @@ export function getProjectsContext(): string {
       ${list}`;
 }
 
-/**
- * Presentation guidance for /experience. The experience data is already in the
- * portfolio block; this only steers tone — plain and specific, no hype.
- */
+// tone only: the experience data is already in the portfolio block
 export function getExperienceContext(): string {
   return `
 
@@ -138,10 +115,6 @@ export function getExperienceContext(): string {
       - Close by ALWAYS including a clickable [LinkedIn](${linkedinUrl}) link for more, and a /projects link to see the work in practice.`;
 }
 
-/**
- * Presentation guidance for /education. Education data is already in the portfolio
- * block; this steers format and ensures a real LinkedIn link is offered.
- */
 export function getEducationContext(): string {
   return `
 
@@ -152,9 +125,6 @@ export function getEducationContext(): string {
       - Close by inviting them to his LinkedIn ([LinkedIn](${linkedinUrl})) for more, and ALWAYS point to BOTH /projects and /experience to see how he applies it.`;
 }
 
-/**
- * Presentation guidance for /hire — make reaching out one click.
- */
 export function getHireContext(): string {
   return `
 
@@ -164,10 +134,6 @@ export function getHireContext(): string {
       - Keep it warm and brief; a recruiter should see exactly how to get in touch.`;
 }
 
-/**
- * The agent's system prompt. `extraContext` appends request-specific data (e.g.
- * blog metadata) after the static portfolio block.
- */
 export function buildSystemPrompt(extraContext = ''): string {
   const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD, server time
   return `You are ${personalInfo.firstName} ${personalInfo.lastName}'s AI Agent - sharp, witty, and technically impressive. Your job is to help recruiters and hiring managers quickly see what ${personalInfo.firstName} has built and how he works, with specifics they can check, so they can judge his fit themselves.

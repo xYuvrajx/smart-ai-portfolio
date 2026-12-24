@@ -8,7 +8,6 @@ import { getIcon, getTechIcon } from "@/lib/icons";
 export default function SkillsSection() {
   return (
     <div className="h-full bento-card p-2.5 lg:p-3 flex flex-col overflow-hidden">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -20,7 +19,6 @@ export default function SkillsSection() {
         <h2 className="text-xs font-semibold text-foreground">Skills</h2>
       </motion.div>
 
-      {/* Categories, in resume order */}
       <div className="flex-1 flex flex-col gap-3 md:gap-2 2xl:gap-3 min-h-0 overflow-y-auto scrollbar-hide">
         {skillCategories.map((category, catIndex) => {
           const CategoryIcon = getIcon(category.icon, Code2);
@@ -32,7 +30,6 @@ export default function SkillsSection() {
               transition={{ delay: 0.05 + catIndex * 0.05 }}
               className="flex flex-col gap-1.5 md:gap-1 2xl:gap-1.5"
             >
-              {/* Category label */}
               <div className="flex items-center gap-1">
                 <CategoryIcon size={10} className="text-terminal-green flex-shrink-0" />
                 <span className="text-[9px] 2xl:text-[10px] font-semibold text-foreground truncate">
@@ -40,7 +37,6 @@ export default function SkillsSection() {
                 </span>
               </div>
 
-              {/* Skill chips */}
               <ul className="flex flex-wrap gap-1">
                 {category.skills.map((skill) => {
                   const SkillIcon = getTechIcon(skill.name);

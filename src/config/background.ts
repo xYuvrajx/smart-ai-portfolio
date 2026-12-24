@@ -1,6 +1,6 @@
 import type { Background } from "./types";
 
-// Extra background for the AI chatbot, beyond the resume. Not shown on the site.
+// background for the chatbot beyond the resume, not shown on the site
 export const background: Background = {
   skillsInDepth: [
     "Daily at work: Ruby on Rails, React, MongoDB, Elasticsearch, Sidekiq and Redis, the OpenAI API, AWS S3, Mixpanel, Git and GitHub pull requests.",

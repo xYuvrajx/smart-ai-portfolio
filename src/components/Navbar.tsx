@@ -8,10 +8,9 @@ import { getIcon } from "@/lib/icons";
 
 export default function Navbar() {
   return (
-    <header className="flex-shrink-0 z-50 w-full border-b border-terminal-border bg-terminal-bg/95 backdrop-blur supports-[backdrop-filter]:bg-terminal-bg/80">
+    <header className="sticky top-0 z-50 w-full border-b border-terminal-border bg-terminal-bg/95 backdrop-blur supports-[backdrop-filter]:bg-terminal-bg/80">
       <nav className="max-w-[1440px] mx-auto px-3 md:px-4 lg:px-6">
         <div className="flex h-11 items-center justify-between">
-          {/* Logo / Home link */}
           <Link
             href="/"
             className="flex items-center gap-2 text-terminal-text hover:text-terminal-green transition-colors"
@@ -30,9 +29,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Right side */}
           <div className="flex items-center gap-2 sm:gap-4">
-            {/* Social links */}
             <div className="hidden sm:flex items-center gap-1">
               {socialLinks.map((link) => {
                 const Icon = getIcon(link.icon);
@@ -51,10 +48,8 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Divider */}
             <div className="hidden sm:block h-5 w-px bg-terminal-border" />
 
-            {/* Theme toggle */}
             <ThemeToggle />
           </div>
         </div>

@@ -22,7 +22,6 @@ export default function BlogSection({ posts }: BlogSectionProps) {
 
   return (
     <div className="h-full bento-card p-2.5 lg:p-3 flex flex-col">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -43,7 +42,6 @@ export default function BlogSection({ posts }: BlogSectionProps) {
         </Link>
       </motion.div>
 
-      {/* Posts Grid */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-1.5 min-h-0">
         {displayPosts.map((post, index) => (
           <motion.div
@@ -68,7 +66,7 @@ export default function BlogSection({ posts }: BlogSectionProps) {
                     {post.category}
                   </span>
                 </div>
-                <h3 className="text-[10px] font-medium text-foreground group-hover:text-terminal-green transition-colors line-clamp-2 leading-snug">
+                <h3 className="text-[10px] font-medium text-foreground group-hover:text-terminal-green transition-colors line-clamp-2 md:line-clamp-3 xl:line-clamp-2 md:max-xl:[@media(min-height:860px)]:line-clamp-4 leading-snug">
                   {post.title}
                 </h3>
               </div>
@@ -80,7 +78,6 @@ export default function BlogSection({ posts }: BlogSectionProps) {
         ))}
       </div>
 
-      {/* Empty State */}
       {posts.length === 0 && (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">

@@ -1,18 +1,11 @@
-// Generates blog cover images and saves them to public/images/blogs/<postId>.<ext>
+// generates blog cover images into public/images/blogs/<postId>.<ext>
+// FLUX (flux-2-dev) on the Cloudflare Workers AI free plan: 10K neurons a day, ~5K a cover, about 2 covers a day
 //
-// Model: FLUX (flux-2-dev) on Cloudflare Workers AI, free plan, ~5K neurons per cover
-// (~2 covers/day). Each cover is tried twice; if both fail (usually the daily quota),
-// nothing is written and the existing cover stays as it is.
+// prompts that work: one visual metaphor of 2-3 everyday objects, one of them breaking, shot like a
+// clean studio product render (the seatbelt cover is the reference). "epic/cinematic" wording and busy
+// scenes come out as cluttered fantasy posters
 //
-// Prompts: a hand-written scene per post in PROMPT_OVERRIDES, plus the shared STYLE.
-// What works (the seatbelt cover is the reference): one clever visual metaphor made
-// of 2-3 everyday objects, one of them breaking, shot like a clean studio product
-// render (dark seamless floor, soft reflection, lots of empty space, glass, neon
-// edges and brushed silver). Avoid "epic/cinematic/colossal/explosion" wording and
-// busy scenes: FLUX turns those into cluttered fantasy posters. Posts without an
-// override get a prompt built from their title, description and category.
-//
-// Usage:
+// usage:
 //   node tools/auto-blog/generate-blog-images.mjs                # all posts missing a cover
 //   node tools/auto-blog/generate-blog-images.mjs <postId> ...   # specific posts
 //   node tools/auto-blog/generate-blog-images.mjs --force        # regenerate even if a cover exists
@@ -41,17 +34,8 @@ const ENV = loadEnv();
 const CF_ACCOUNT = (ENV.CLOUDFLARE_ACCOUNT_ID || "").trim();
 const CF_TOKEN = (ENV.CLOUDFLARE_API_TOKEN || "").trim();
 
-// Image model + quality settings. flux-2-dev is the best model on the account; it
-// requires multipart/form-data and returns JSON {result:{image:<base64>}}.
-// Tuned for MAX quality (verified against the model's input schema):
-//   steps 50    = the cap; biggest reliable quality lever (more diffusion detail)
-//   guidance 3.5= modest bump over the 2.5 default for stronger prompt adherence.
-//                 NOTE: do NOT push toward the 10 max — high guidance over-cooks FLUX.
-//   1280x720    = proven-safe 16:9 (covers the 800px display incl. 2x retina).
-//   negative_prompt suppresses the gibberish-text / watermark / artifact failure mode.
-// Cost scales with steps x pixels; ~50 steps @ 1280x720 ≈ 5K neurons (est) on the
-// 10K/day free plan. All overridable via env (e.g. BLOG_IMG_WIDTH=1600) to spend
-// more budget on a sharper image — bump resolution, never guidance.
+// steps 50 is the model's cap. guidance 3.5 is a little over the 2.5 default; higher over-cooks FLUX,
+// raise the resolution instead (cost grows with steps x pixels). 1280x720 is enough for the 800px cover at 2x
 const CF_MODEL = "@cf/black-forest-labs/flux-2-dev";
 const IMG_WIDTH = Number(process.env.BLOG_IMG_WIDTH) || 1280;
 const IMG_HEIGHT = Number(process.env.BLOG_IMG_HEIGHT) || 720;
@@ -68,7 +52,7 @@ function detectExt(buf) {
   return "png";
 }
 
-// Build a multipart/form-data body (flux-2 models require this, not JSON).
+// flux-2 models take multipart/form-data, not JSON
 function multipartBody(fields, boundary) {
   let s = "";
   for (const [k, v] of Object.entries(fields)) {
@@ -113,7 +97,6 @@ function requestMultipart(urlStr, fields, timeoutMs = 180000) {
 const STYLE =
   ", modern editorial tech illustration, dark charcoal background, neon emerald-green and cyan accent lighting, subtle grid and circuit motifs, cinematic depth and glow, highly detailed, widescreen 16:9 composition. IMPORTANT: contains absolutely no text, no words, no letters, no numbers, no captions, no labels, no UI text, no logos, no watermark, no signage of any kind — purely abstract glowing shapes and light";
 
-// Hand-tuned prompts win over auto-derivation when present.
 const PROMPT_OVERRIDES = {
   "the-agentic-browser-shipped-before-its-seatbelt":
     "A luminous abstract browser window frame at the center with glowing data streams flowing autonomously through it like an agent in motion, a translucent shield and padlock of light fractured and breaking apart at one edge to signal a security gap, an unbuckled glowing seatbelt-like strap of light trailing loose across the frame, visual tension between smooth automation and exposed risk" +
@@ -138,8 +121,7 @@ const PROMPT_OVERRIDES = {
     STYLE,
 };
 
-// Posts may be flat or nested in date folders — find a post's .md by slug.
-// The `drafts/` subtree is the unpublished workspace and is always skipped.
+// posts can be nested in date folders; drafts/ is unpublished and skipped
 function findPostFile(id) {
   const stack = [POSTS_DIR];
   while (stack.length) {
@@ -153,7 +135,6 @@ function findPostFile(id) {
   return null;
 }
 
-// List every published post slug under POSTS_DIR (recursively, skipping drafts).
 function allPostSlugs() {
   const out = [];
   const stack = [POSTS_DIR];
@@ -193,7 +174,7 @@ function promptFor(id) {
 
 // ---- providers -------------------------------------------------------------
 function extractImage(r) {
-  // flux-2-dev returns JSON {result:{image:<base64>}}; some models return raw bytes.
+  // flux-2-dev returns JSON {result:{image:<base64>}}; some models return raw bytes
   if (r.ct.includes("json") || r.buf[0] === 0x7b) {
     const b64 = JSON.parse(r.buf.toString("utf8"))?.result?.image;
     if (!b64) throw new Error(`no image in response: ${r.buf.toString("utf8").slice(0, 160)}`);
@@ -266,7 +247,6 @@ async function main() {
     if (!saved) failed.push(id);
   }
 
-  // Nothing is overwritten on failure: existing covers stay as they are.
   if (failed.length) {
     console.log(`\n--- no cover generated for: ${failed.join(", ")} (existing covers kept). If the daily quota is used up, try again tomorrow. ---`);
   }
@@ -275,6 +255,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("❌ FATAL:", e);
+  console.error("FATAL:", e);
   process.exit(1);
 });

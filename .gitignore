@@ -30,7 +30,6 @@ yarn-error.log*
 .env.local
 .env*.local
 
-# Keep .env.example tracked (template for setup)
 !.env.example
 
 # vercel
@@ -60,7 +59,7 @@ next-env.d.ts
 # misc
 scripts
 
-# auto-blog run-tracking state (mutable, machine-local; tools/ itself is tracked)
+# auto-blog run state, local to this machine
 tools/auto-blog/.last-run.json
 
 #mise

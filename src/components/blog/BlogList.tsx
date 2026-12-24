@@ -24,7 +24,6 @@ export default function BlogList({ posts }: BlogListProps) {
 
   return (
     <>
-      {/* Categories */}
       <div className="flex flex-wrap gap-2 mb-8">
         <button
           type="button"
@@ -53,7 +52,6 @@ export default function BlogList({ posts }: BlogListProps) {
         ))}
       </div>
 
-      {/* Featured Post */}
       {featured && (
         <Link href={`/blog/${featured.id}`} className="block mb-8 group">
           <div className="relative rounded-2xl overflow-hidden bg-card-theme-bg border border-card-theme-border hover:border-terminal-green/30 transition-all duration-300">
@@ -88,7 +86,6 @@ export default function BlogList({ posts }: BlogListProps) {
         </Link>
       )}
 
-      {/* Posts Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {rest.map((post, index) => (
           <Link
@@ -125,7 +122,6 @@ export default function BlogList({ posts }: BlogListProps) {
         ))}
       </div>
 
-      {/* Empty State */}
       {filteredPosts.length === 0 && (
         <div className="text-center py-16">
           <FileText size={48} className="mx-auto text-terminal-muted mb-4" />

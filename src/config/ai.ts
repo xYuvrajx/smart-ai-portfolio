@@ -4,27 +4,21 @@ import { socialLinks } from "./social";
 
 const slashCommands: Record<string, SlashCommand> = {
   "/skills": {
-    description: "Show technical skills",
     query: `What are ${personalInfo.firstName}'s technical skills and technologies he works with?`,
   },
   "/projects": {
-    description: "Show projects",
     query: `What projects has ${personalInfo.firstName} built? Include links and technologies used.`,
   },
   "/experience": {
-    description: "Show work history",
     query: `What is ${personalInfo.firstName}'s work experience? List companies, positions, and responsibilities.`,
   },
   "/hire": {
-    description: "Contact and availability",
     query: `How can I hire ${personalInfo.firstName}? What's his availability, contact info, and preferred roles?`,
   },
   "/blog": {
-    description: "Show blog articles",
     query: `What blog posts has ${personalInfo.firstName} written? What topics does he cover?`,
   },
   "/education": {
-    description: "Show education",
     query: `What is ${personalInfo.firstName}'s educational background?`,
   },
 };
@@ -69,8 +63,7 @@ Welcome to ${personalInfo.firstName}'s portfolio. The rabbit hole goes deep - tr
   ping: `pong! 🏓 Latency: 0ms (${personalInfo.firstName}'s always ready)`,
 };
 
-// Starter questions shown in the empty chat. Each one is answered from the
-// portfolio data, so keep them to topics the data covers.
+// shown in the empty chat; keep them to topics the portfolio data covers
 const suggestedQuestions = [
   `What does ${personalInfo.firstName} work on at AlmaConnect?`,
   "How does his Payments Platform work?",
@@ -81,5 +74,4 @@ export const aiConfig: AIConfig = {
   slashCommands,
   easterEggs,
   suggestedQuestions,
-  systemPromptName: personalInfo.firstName,
 };

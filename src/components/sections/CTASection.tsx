@@ -10,11 +10,9 @@ export default function CTASection() {
 
   return (
     <div className="h-full bento-card relative overflow-hidden">
-      {/* Subtle background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-terminal-green/5 via-transparent to-terminal-cyan/5" />
 
       <div className="relative z-10 h-full p-3 flex flex-col justify-center items-center text-center gap-2">
-        {/* Icon */}
         <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -25,7 +23,6 @@ export default function CTASection() {
           </div>
         </motion.div>
 
-        {/* Heading */}
         <motion.h2
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -35,7 +32,6 @@ export default function CTASection() {
           Let&apos;s Work Together
         </motion.h2>
 
-        {/* Contact Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -71,7 +67,6 @@ export default function CTASection() {
           )}
         </motion.div>
 
-        {/* Status */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

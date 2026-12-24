@@ -1,4 +1,3 @@
-// Re-export all config modules
 export * from "./types";
 export * from "./personal";
 export * from "./seo";

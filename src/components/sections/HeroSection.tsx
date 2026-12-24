@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { personalInfo, socialLinks, heroContent } from "@/config";
 import { MapPin, Mail } from "lucide-react";
 import Link from "next/link";
@@ -14,8 +14,14 @@ export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) {
+      setDisplayText(roles[0]);
+      return;
+    }
+
     const currentRole = roles[roleIndex];
 
     if (isTyping) {
@@ -41,15 +47,14 @@ export default function HeroSection() {
         setIsTyping(true);
       }
     }
-  }, [displayText, isTyping, roleIndex]);
+  }, [displayText, isTyping, roleIndex, reducedMotion]);
 
   return (
     <div className="h-full bento-card p-3 md:p-3.5 lg:p-4 xl:p-5 flex flex-col relative overflow-hidden">
-      {/* Background gradient effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-terminal-green/5 via-transparent to-terminal-cyan/5" />
       <div className="absolute top-0 right-0 w-64 h-64 bg-terminal-green/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
       
-      {/* Profile Image - Positioned top right */}
+      {/* profile image */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -69,9 +74,8 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Main content - flex-1 to take available space, with auto overflow */}
+      {/* main content */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto scrollbar-hide flex flex-col gap-0.5 md:gap-1 lg:gap-1.5 pr-12 sm:pr-14 md:pr-16 lg:pr-20 xl:pr-24">
-        {/* Availability Badge */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -89,7 +93,6 @@ export default function HeroSection() {
           </span>
         </motion.div>
 
-        {/* Name */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -102,26 +105,24 @@ export default function HeroSection() {
           </h1>
         </motion.div>
 
-        {/* Animated Role */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
           className="flex-shrink-0"
         >
-          <p className="text-[11px] md:text-xs lg:text-sm text-terminal-muted font-mono">
+          <p className="text-[11px] lg:text-sm text-terminal-muted font-mono whitespace-nowrap">
             <span className="text-terminal-cyan">&gt;</span>{" "}
             <span className="text-foreground">{displayText}</span>
             <span className="inline-block w-0.5 h-3 md:h-3.5 lg:h-4 ml-0.5 bg-terminal-green animate-cursor-blink align-middle" />
           </p>
         </motion.div>
 
-        {/* Location & Email */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="flex-shrink-0 flex flex-col gap-0.5 text-[10px] md:text-[11px] lg:text-xs text-terminal-muted"
+          className="flex-shrink-0 flex flex-col gap-0.5 -mr-12 sm:-mr-14 md:-mr-16 lg:-mr-20 xl:-mr-24 text-[10px] md:text-[11px] lg:text-xs text-terminal-muted"
         >
           {personalInfo.location.display && (
             <span className="flex items-center gap-1">
@@ -138,7 +139,6 @@ export default function HeroSection() {
           </a>
         </motion.div>
 
-        {/* Brief Description - Always visible, responsive sizing */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -149,7 +149,7 @@ export default function HeroSection() {
         </motion.p>
       </div>
 
-      {/* Bottom: Social Links - always pinned to bottom */}
+      {/* social links, pinned to the bottom */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

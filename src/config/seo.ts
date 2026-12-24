@@ -1,7 +1,6 @@
 import type { SEOConfig } from "./types";
 import { personalInfo } from "./personal";
 
-// Shown in link previews (Open Graph / X cards).
 const shortDescription =
   "Software Engineer working across Ruby on Rails, React, MongoDB and Elasticsearch. Projects, experience and an AI chatbot that answers questions about his work.";
 
@@ -35,7 +34,6 @@ export const seoConfig: SEOConfig = {
     url: personalInfo.website,
   },
   openGraph: {
-    type: "website",
     locale: "en_US",
     title: `${personalInfo.fullName} - ${personalInfo.title}`,
     description: shortDescription,
@@ -49,7 +47,6 @@ export const seoConfig: SEOConfig = {
     ],
   },
   twitter: {
-    card: "summary_large_image",
     title: `${personalInfo.fullName} - ${personalInfo.title}`,
     description: shortDescription,
     images: ["/og-image.png"],

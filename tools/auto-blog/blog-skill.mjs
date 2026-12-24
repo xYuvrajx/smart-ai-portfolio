@@ -1,8 +1,6 @@
-// Deterministic helpers for the auto-blog skill. Model-driven steps (research,
-// drafting) live in the SKILL.md; this script handles state + file moves so they
-// are reliable and repeatable.
+// state and file moves for the auto-blog skill; research and drafting are in its SKILL.md
 //
-// Commands:
+// commands:
 //   node tools/auto-blog/blog-skill.mjs status               # last-run + research window (JSON)
 //   node tools/auto-blog/blog-skill.mjs mark-run             # record that research ran now
 //   node tools/auto-blog/blog-skill.mjs publish <draftPath>  # move a draft into src/content/posts/<date>/<slug>.md
@@ -12,13 +10,10 @@ import path from "path";
 
 const ROOT = process.cwd();
 const POSTS = path.join(ROOT, "src", "content", "posts");
-// Drafts live inside the posts tree (posts/drafts/<date>/) so they're reviewable
-// on the frontend during local dev. On selection, drafts are either published
-// (moved to posts/<date>/) or rejected (moved to content/un-published/).
+// under posts/ so the local site can preview drafts
 const DRAFTS = path.join(POSTS, "drafts");
 const UNPUBLISHED = path.join(ROOT, "src", "content", "un-published");
-// Run-tracking state lives next to the tools (git-tracked), NOT inside drafts/,
-// so deleting the drafts workspace never wipes the "when did I last run" memory.
+// not inside drafts/: deleting the drafts must not lose the last-run date
 const STATE = path.join(ROOT, "tools", "auto-blog", ".last-run.json");
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -49,7 +44,7 @@ function cmdStatus() {
     sinceDays,
     windowLabel: last
       ? `since ${new Date(last).toISOString().slice(0, 10)} (${sinceDays} days ago)`
-      : "no previous run — default to the last 30 days",
+      : "no previous run, default to the last 30 days",
     draftDir: path.relative(ROOT, path.join(DRAFTS, todayStr())),
   };
   console.log(JSON.stringify(out, null, 2));
@@ -73,10 +68,9 @@ function parseDate(raw) {
   return todayStr();
 }
 
-// Move a draft into a new posts/<date>/ folder → it goes live.
 function cmdPublish(draftPath) {
   if (!draftPath || !fs.existsSync(draftPath)) {
-    console.error(`❌ ERROR: draft not found: ${draftPath}`);
+    console.error(`ERROR: draft not found: ${draftPath}`);
     process.exit(1);
   }
   const raw = fs.readFileSync(draftPath, "utf8");
@@ -90,10 +84,9 @@ function cmdPublish(draftPath) {
   console.log(JSON.stringify({ slug, date, published: path.relative(ROOT, target) }, null, 2));
 }
 
-// Move a draft into content/un-published/ → archived, never shown.
 function cmdReject(draftPath) {
   if (!draftPath || !fs.existsSync(draftPath)) {
-    console.error(`❌ ERROR: draft not found: ${draftPath}`);
+    console.error(`ERROR: draft not found: ${draftPath}`);
     process.exit(1);
   }
   const raw = fs.readFileSync(draftPath, "utf8");
@@ -111,6 +104,6 @@ else if (cmd === "mark-run") cmdMarkRun();
 else if (cmd === "publish") cmdPublish(arg);
 else if (cmd === "reject") cmdReject(arg);
 else {
-  console.error("❌ usage: blog-skill.mjs <status|mark-run|publish <draftPath>|reject <draftPath>>");
+  console.error("usage: blog-skill.mjs <status|mark-run|publish <draftPath>|reject <draftPath>>");
   process.exit(1);
 }

@@ -1,6 +1,5 @@
 import type { SocialLink } from "./types";
 
-// `icon` is a Lucide icon name resolved by getIcon() in src/lib/icons.ts.
 export const socialLinks: SocialLink[] = [
   {
     name: "GitHub",

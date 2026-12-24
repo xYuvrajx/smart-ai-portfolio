@@ -49,17 +49,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/**
- * Icons referenced by name from config (skill category `icon`, social link
- * `icon`). Add an entry here when a config file uses a new icon name.
- */
+// icons that config refers to by name; a new icon name needs an entry here
 const namedIcons: Record<string, LucideIcon> = {
-  // Skill categories
+  // skill categories
   Code2,
   Layers,
   Server,
   Brain,
-  // Social links
+  // social links
   Github,
   Linkedin,
   Mail,
@@ -67,17 +64,13 @@ const namedIcons: Record<string, LucideIcon> = {
   FileText,
 };
 
-/** Resolve an icon name from config to a Lucide component. */
 export function getIcon(name: string, fallback: LucideIcon = ExternalLink): LucideIcon {
   return namedIcons[name] ?? fallback;
 }
 
-/**
- * Icon for each skill / tech badge, keyed by lower-cased name. Lucide has no
- * brand logos for these, so each gets the closest generic symbol.
- */
+// keyed by lower-cased name; Lucide has no brand logos, these are the closest generic icons
 const techIcons: Record<string, LucideIcon> = {
-  // Languages
+  // languages
   ruby: Gem,
   javascript: Braces,
   java: Coffee,
@@ -85,7 +78,7 @@ const techIcons: Record<string, LucideIcon> = {
   sql: Table,
   "c++": Binary,
 
-  // Frameworks & libraries
+  // frameworks & libraries
   "ruby on rails": TrainTrack,
   react: Atom,
   "spring boot": Leaf,
@@ -95,7 +88,7 @@ const techIcons: Record<string, LucideIcon> = {
   "tailwind css": Wind,
   "vercel ai sdk": Triangle,
 
-  // Data & infrastructure
+  // data & infrastructure
   mongodb: Database,
   elasticsearch: Search,
   postgresql: Cylinder,
@@ -115,7 +108,7 @@ const techIcons: Record<string, LucideIcon> = {
   n8n: Workflow,
   git: GitBranch,
 
-  // Project / work tech
+  // project / work tech
   "raspberry pi": Cpu,
   "google sheets": Sheet,
   "meta graph api": Share2,
@@ -126,13 +119,12 @@ const techIcons: Record<string, LucideIcon> = {
   "html5/css3": Code,
   emailjs: Mail,
 
-  // Coursework
+  // coursework
   dsa: Network,
   dbms: Database,
   cs: Cpu,
 };
 
-/** Icon for a skill or tech badge; falls back to a generic code icon. */
 export function getTechIcon(name: string): LucideIcon {
   return techIcons[name.trim().toLowerCase()] ?? Code2;
 }

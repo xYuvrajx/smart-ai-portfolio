@@ -20,9 +20,7 @@ const commands = [
 export default function QuickActions({ onCommand, disabled }: QuickActionsProps) {
   return (
     <div className="flex-shrink-0 border-b border-card-theme-border bg-surface-elevated/30">
-      {/* One row that scrolls sideways when it doesn't fit (phones), instead of
-          wrapping into two or three rows that eat the message area. The right
-          edge fades out to show there is more to scroll to. */}
+      {/* scrolls sideways on phones instead of wrapping; the right edge fades to show there is more */}
       <div
         role="toolbar"
         aria-label="Quick questions"
@@ -52,7 +50,7 @@ export default function QuickActions({ onCommand, disabled }: QuickActionsProps)
             <span>{label}</span>
           </button>
         ))}
-        {/* Room past the last chip, so it clears the faded edge when scrolled to the end. */}
+        {/* room for the last chip to clear the faded edge */}
         <span aria-hidden="true" className="w-4 shrink-0" />
       </div>
     </div>

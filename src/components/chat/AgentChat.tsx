@@ -15,16 +15,12 @@ interface AgentChatProps {
   onClose: () => void;
 }
 
-/** Size of the floating panel on wider screens, before the visitor resizes it. */
 const DEFAULT_SIZE = { width: 620, height: 600 };
 
-/**
- * Where the chat fills the screen: narrow screens, and short ones (a phone on
- * its side). The opposite of the `chat-panel:` variant in tailwind.config.ts.
- */
+// where the chat fills the screen: the opposite of the `chat-panel:` variant in tailwind.config.ts
 const PHONE_QUERY = "(max-width: 639px), (max-height: 499px)";
 
-// useLayoutEffect warns when rendered on the server (this component is, closed).
+// useLayoutEffect warns during SSR
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function useMediaQuery(query: string): boolean {
@@ -39,12 +35,7 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-/**
- * What to tell the visitor when a reply fails. The chat route's own error
- * messages are short sentences ending in "please try again", so they are shown
- * as they are; anything else (a JSON or HTML error page, a timeout) gets a
- * generic line instead of raw text.
- */
+// the route's own messages are safe to show; anything else gets a generic line
 function friendlyError(error: Error): string {
   const message = error.message?.trim() ?? "";
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
@@ -66,14 +57,13 @@ const headerButtonClass = cn(
 export default function AgentChat({ id, open, onClose }: AgentChatProps) {
   const { messages, input, setInput, setMessages, isLoading, error, append, reload, stop } = useChat({
     api: "/api/chat",
-    // Re-render at most every 50 ms while a reply streams in: smoother on phones.
+    // smoother on phones while a reply streams in
     experimental_throttle: 50,
-    // A warning, not an error: the failure is handled and shown in the chat.
-    onError: (err) => console.warn("❌ Chat error:", err),
+    // warn, not error: the failure is already shown in the chat
+    onError: (err) => console.warn("Chat error:", err),
   });
 
   const isPhone = useMediaQuery(PHONE_QUERY);
-  // A mouse or trackpad (not a touch screen): safe to focus the input without popping up a keyboard.
   const hasFinePointer = useMediaQuery("(pointer: fine)");
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -85,25 +75,22 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
   const [isResizing, setIsResizing] = useState(false);
   const resizeRef = useRef<{ startX: number; startY: number; startWidth: number; startHeight: number } | null>(null);
 
-  // Whether the message list is scrolled to (near) its end; if not, a button jumps there.
   const [atBottom, setAtBottom] = useState(true);
-  // While true, the list follows a reply as it streams in (see the scroll effect below).
   const followRef = useRef(false);
   const wasLoadingRef = useRef(false);
+  const sentAtRef = useRef(0);
 
-  // useChat can't clear its error, so "New chat" hides the current one instead.
+  // useChat can't clear its error: "New chat" hides it instead
   const [dismissedError, setDismissedError] = useState<Error | undefined>();
   const visibleError = error && error !== dismissedError && !isLoading ? error : undefined;
 
-  // Reset dimensions on close
   useEffect(() => {
     if (!open) {
       setDimensions(DEFAULT_SIZE);
     }
   }, [open]);
 
-  // Close on a click outside the floating panel. Not on phones, where the chat
-  // fills the screen, and not for the chat button, which toggles the chat itself.
+  // a click outside closes the floating panel, except on the chat button (it toggles the chat itself)
   useEffect(() => {
     if (!open || isPhone) return;
     const handlePointerDown = (event: PointerEvent) => {
@@ -115,19 +102,24 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open, isPhone, onClose]);
 
-  // Escape closes the chat.
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key !== "Tab" || !isPhone || !panelRef.current) return;
+      // full screen: Tab stays in the chat, the page behind is covered
+      event.preventDefault();
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("button:enabled, a[href], textarea, [tabindex='0']")];
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey ? (current > 0 ? current : items.length) - 1 : (current + 1) % items.length;
+      items[next].focus();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  }, [open, isPhone, onClose]);
 
-  // Phones: size the chat to the part of the screen the keyboard leaves visible.
-  // A plain full-height panel stays as tall as the screen when the keyboard
-  // opens, so iOS scrolls the header (and the close button) out of view.
+  // phones: size the chat to the part of the screen the keyboard leaves visible. A full-height panel
+  // stays as tall as the screen, and iOS scrolls the header and the close button out of view
   useEffect(() => {
     const root = rootRef.current;
     const viewport = window.visualViewport;
@@ -147,12 +139,11 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     };
   }, [open, isPhone]);
 
-  // Phones: the open chat fills the screen like a page of its own, so the back
-  // button or swipe should close it instead of leaving the site. Opening adds a
-  // history entry (Next.js copies its router state into it); going back closes
-  // the chat; closing it another way (X, Escape) removes the entry again.
+  // phones: back button or swipe closes the chat instead of leaving the site. Opening adds a history
+  // entry (Next.js copies its router state into it); closing with X or Escape removes it again
   useEffect(() => {
     if (!open || !isPhone) return;
+    document.documentElement.style.overflow = "hidden";
     window.history.pushState({ chatOpen: true }, "");
     let closedByBack = false;
     const handlePopState = () => {
@@ -162,19 +153,20 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     window.addEventListener("popstate", handlePopState);
     return () => {
       window.removeEventListener("popstate", handlePopState);
+      document.documentElement.style.overflow = "";
       if (!closedByBack && window.history.state?.chatOpen) window.history.back();
     };
   }, [open, isPhone, onClose]);
 
-  // Focus the input when the chat opens, but only with a mouse or trackpad: on
-  // a touch screen it would pop up the keyboard over the welcome screen.
+  // touch screens focus the panel, not the input: the keyboard would pop up over the welcome screen
   useEffect(() => {
-    if (!open || !hasFinePointer) return;
-    const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
+    if (!open) return;
+    const target = hasFinePointer ? inputRef : panelRef;
+    const timer = window.setTimeout(() => target.current?.focus({ preventScroll: true }), 50);
     return () => window.clearTimeout(timer);
   }, [open, hasFinePointer]);
 
-  // When the chat closes with focus inside it, hand focus back to the chat button.
+  // closing with focus inside the chat hands it back to the chat button
   const wasOpenRef = useRef(open);
   useEffect(() => {
     if (wasOpenRef.current && !open && panelRef.current?.contains(document.activeElement)) {
@@ -185,12 +177,15 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
 
   const startResizing = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (!panelRef.current) return;
     setIsResizing(true);
+    // the size on screen: the window can cap it below `dimensions`
+    const { width, height } = panelRef.current.getBoundingClientRect();
     resizeRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      startWidth: dimensions.width,
-      startHeight: dimensions.height,
+      startWidth: width,
+      startHeight: height,
     };
   };
 
@@ -201,11 +196,10 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       const deltaX = resizeRef.current.startX - e.clientX;
       const deltaY = resizeRef.current.startY - e.clientY;
 
-      // Every edge now expands both dimensions simultaneously for maximum flexibility.
-      // Capped at the space the window has (as the CSS max size is), so dragging
-      // past the edge doesn't build up size that has to be dragged back first.
+      // every edge resizes both width and height
+      // capped at the window like the CSS max size, or dragging past the edge builds up size to drag back
       const maxWidth = Math.min(1000, window.innerWidth - 32);
-      const maxHeight = Math.min(800, window.innerHeight - 120);
+      const maxHeight = Math.min(800, window.innerHeight - 152);
       const newWidth = Math.min(Math.max(320, resizeRef.current.startWidth + deltaX), maxWidth);
       const newHeight = Math.min(Math.max(300, resizeRef.current.startHeight + deltaY), maxHeight);
 
@@ -234,14 +228,12 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 48);
   }, []);
 
-  // Once the visitor scrolls, touches or clicks the list, stop moving it for them.
   const stopFollowing = useCallback(() => {
     followRef.current = false;
   }, []);
 
-  // After a question is sent, follow the reply as it streams in, but only until
-  // the question reaches the top of the list: a long answer is then read from
-  // its start, instead of the view racing to its end.
+  // follow the reply only until the question reaches the top of the list:
+  // a long answer is read from its start instead of the view racing to its end
   useIsomorphicLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -252,25 +244,46 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       const target = question ? Math.min(bottom, question.offsetTop - 12) : bottom;
       if (target > el.scrollTop) el.scrollTop = target;
     }
-    // The reply has ended (answered, stopped or failed): stop following.
-    if (wasLoadingRef.current && !isLoading) followRef.current = false;
+    if (wasLoadingRef.current && !isLoading) {
+      // the throttle draws the last words up to 50 ms after loading ends
+      window.setTimeout(() => {
+        if (!wasLoadingRef.current) followRef.current = false;
+      }, 150);
+    }
     wasLoadingRef.current = isLoading;
     updateAtBottom();
   }, [messages, isLoading, visibleError, updateAtBottom]);
+
+  // keep the end in view when the list gets shorter, as when a phone keyboard opens
+  const hasMessages = messages.length > 0;
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !hasMessages) return;
+    let height = el.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (el.scrollHeight - el.scrollTop - height < 48) el.scrollTop = el.scrollHeight;
+      height = el.clientHeight;
+      updateAtBottom();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMessages, updateAtBottom]);
 
   const scrollToBottom = () => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   };
 
-  /** Sends a question, quick command or suggestion. Leaves the typed draft alone. */
+  // quick commands and suggestions go through here too: the typed draft is left alone
   const send = useCallback(
     (text: string) => {
       const content = text.trim();
       if (!content || isLoading) return;
       followRef.current = true;
-      // On a touch screen, put the keyboard away so the answer gets the whole screen.
-      if (!hasFinePointer) inputRef.current?.blur();
+      sentAtRef.current = Date.now();
+      // touch screens: put the keyboard away, the answer gets the whole screen
+      if (hasFinePointer) inputRef.current?.focus();
+      else inputRef.current?.blur();
       void append({ role: "user", content });
     },
     [isLoading, hasFinePointer, append]
@@ -284,7 +297,15 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
 
   const retry = () => {
     followRef.current = true;
+    if (hasFinePointer) inputRef.current?.focus();
     void reload();
+  };
+
+  const stopAnswer = () => {
+    // Stop takes the place of Send: the second click of a double click lands on it
+    if (Date.now() - sentAtRef.current < 400) return;
+    stop();
+    if (hasFinePointer) inputRef.current?.focus();
   };
 
   const newChat = () => {
@@ -306,14 +327,14 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
       aria-labelledby="ai-chat-title"
       className={cn(
         "fixed z-50",
-        // Phones: the whole visible screen (height and top come from the
-        // visualViewport effect, so the keyboard never covers the chat).
+        // phones: height and top come from the visualViewport effect
         "inset-x-0 top-[var(--chat-top,0px)] h-[var(--chat-height,100dvh)]",
-        // Wide and tall enough screens: a floating panel above the chat button.
         "chat-panel:inset-x-auto chat-panel:top-auto chat-panel:h-auto chat-panel:bottom-24 chat-panel:right-4",
         "chat-panel:w-[var(--chat-width)] chat-panel:max-w-[calc(100vw-2rem)]",
-        // Animation; `invisible` also takes the closed chat out of the tab order.
-        "transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none",
+        // `invisible` also takes the closed chat out of the tab order
+        // and is animated only on closing: a panel that isn't visible yet can't take focus
+        open ? "transition-[opacity,transform]" : "transition-[opacity,transform,visibility]",
+        "duration-300 ease-out motion-reduce:transition-none",
         open
           ? "visible opacity-100 translate-y-0 chat-panel:scale-100"
           : "invisible opacity-0 translate-y-6 chat-panel:scale-95 pointer-events-none",
@@ -323,11 +344,12 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
     >
       <div
         ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          "relative flex h-full flex-col overflow-hidden",
+          "relative flex h-full flex-col overflow-hidden outline-none",
           "bg-surface-elevated chat-panel:bg-surface-elevated/90 chat-panel:backdrop-blur-2xl",
-          // Never taller than the window, so the header can't end up off-screen.
-          "chat-panel:h-[var(--chat-panel-height)] chat-panel:max-h-[calc(100dvh-7.5rem)]",
+          // never tall enough to reach the navbar
+          "chat-panel:h-[var(--chat-panel-height)] chat-panel:max-h-[calc(100dvh-9.5rem)]",
           "chat-panel:rounded-2xl chat-panel:border chat-panel:transition-colors",
           isResizing
             ? "chat-panel:border-terminal-green/50 chat-panel:ring-4 chat-panel:ring-terminal-green/10 chat-panel:shadow-[0_0_40px_-12px_rgba(34,197,94,0.3)]"
@@ -335,7 +357,7 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
         )}
         style={{ "--chat-panel-height": `${dimensions.height}px` } as CSSProperties}
       >
-        {/* Resize handles (mouse only, and only on the floating panel) */}
+        {/* resize handles: mouse only, floating panel only */}
         <div
           onMouseDown={startResizing}
           className="absolute top-0 left-0 w-6 h-6 cursor-nw-resize z-[60] group hidden chat-panel:block"
@@ -353,19 +375,16 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
           className="absolute inset-y-6 left-0 w-2 cursor-nw-resize z-[60] hover:bg-terminal-green/10 transition-colors hidden chat-panel:block"
         />
 
-        {/* Header with animated gradient */}
+        {/* header */}
         <div className="relative flex-shrink-0 px-4 py-3 bg-gradient-to-r from-surface-secondary/50 to-surface-elevated/50">
-          {/* Animated gradient border */}
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-terminal-green/50 to-transparent" />
 
           <div className="flex items-center justify-between gap-3">
-            {/* AI Avatar + Title */}
             <div className="flex min-w-0 items-center gap-3">
               <div className="relative flex-shrink-0">
                 <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-terminal-green/20 to-terminal-cyan/20 flex items-center justify-center border border-terminal-green/30">
                   <Bot size={18} className="text-terminal-green" />
                 </div>
-                {/* Online indicator */}
                 <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-terminal-green animate-pulse ring-2 ring-surface-primary/50" />
               </div>
               <div className="min-w-0">
@@ -396,14 +415,14 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
           </div>
         </div>
 
-        {/* Quick Actions */}
         <QuickActions onCommand={send} disabled={isLoading} />
 
-        {/* Messages Area */}
+        {/* messages */}
         <div className="relative flex-1 min-h-0">
           <div
             ref={scrollRef}
             role="log"
+            tabIndex={0}
             aria-label="Conversation"
             aria-busy={isLoading}
             onScroll={updateAtBottom}
@@ -411,18 +430,15 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
             onTouchMove={stopFollowing}
             onPointerDown={stopFollowing}
             onKeyDown={stopFollowing}
-            className="chat-scrollbar relative h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-4 space-y-4"
+            className="chat-scrollbar relative h-full overflow-y-auto overscroll-contain px-3 py-4 sm:px-4 space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terminal-green/50"
           >
             {messages.length === 0 ? (
-              // min-h-full, not h-full: on short screens (a phone on its side)
-              // the welcome screen scrolls instead of being cut off at the top.
+              // min-h-full, not h-full: on a short screen the welcome screen scrolls instead of being cut off
               <div className="flex min-h-full flex-col items-center justify-center gap-5 py-2 text-center animate-slide-up-fade">
-                {/* Animated AI Icon */}
                 <div className="relative">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-terminal-green/20 to-terminal-cyan/20 flex items-center justify-center border border-terminal-green/30 animate-float">
                     <Bot size={30} className="text-terminal-green" />
                   </div>
-                  {/* Decorative sparkles */}
                   <Sparkles size={14} className="absolute -top-1 -right-1 text-terminal-cyan animate-pulse" />
                 </div>
 
@@ -433,7 +449,6 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                   </p>
                 </div>
 
-                {/* Starter questions */}
                 <div className="flex w-full max-w-sm flex-col gap-2">
                   {aiConfig.suggestedQuestions.map((question) => (
                     <button
@@ -457,7 +472,6 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                   ))}
                 </div>
 
-                {/* Easter egg hint */}
                 <div className="px-3 py-2 rounded-lg bg-foreground/5 border border-card-theme-border">
                   <p className="text-xs text-terminal-muted">
                     <span className="text-terminal-cyan">Pro tip:</span> Try typing{" "}
@@ -502,7 +516,22 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
                   </div>
                 )}
 
-                {/* One error line with a retry, instead of an error message in the chat history */}
+                {!isLoading && !visibleError && lastMessageIsUser && (
+                  <div
+                    role="status"
+                    className="flex items-center gap-2.5 rounded-xl border border-card-theme-border bg-foreground/5 p-3 text-xs text-terminal-muted sm:ml-11 animate-slide-up-fade"
+                  >
+                    <p className="flex-1 leading-relaxed">This question didn&apos;t get an answer.</p>
+                    <button
+                      type="button"
+                      onClick={retry}
+                      className="flex-shrink-0 rounded-md border border-card-theme-border px-2.5 py-1 font-medium transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green/50"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
                 {visibleError && (
                   <div
                     role="alert"
@@ -523,7 +552,6 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
             )}
           </div>
 
-          {/* Jump to the latest message when scrolled up */}
           {messages.length > 0 && !atBottom && (
             <button
               type="button"
@@ -541,12 +569,11 @@ export default function AgentChat({ id, open, onClose }: AgentChatProps) {
           )}
         </div>
 
-        {/* Input Area */}
         <AgentInput
           value={input}
           onChange={setInput}
           onSend={sendTyped}
-          onStop={stop}
+          onStop={stopAnswer}
           isLoading={isLoading}
           inputRef={inputRef}
         />

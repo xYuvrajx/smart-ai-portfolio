@@ -13,13 +13,12 @@ interface AgentInputProps {
   inputRef: RefObject<HTMLTextAreaElement>;
 }
 
-/** Tallest the box grows before it scrolls: about five lines. */
+// about five lines
 const MAX_INPUT_HEIGHT = 128;
 
 export default function AgentInput({ value, onChange, onSend, onStop, isLoading, inputRef }: AgentInputProps) {
   const canSend = value.trim().length > 0 && !isLoading;
 
-  // Grow with the text instead of scrolling a single line.
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
@@ -33,7 +32,6 @@ export default function AgentInput({ value, onChange, onSend, onStop, isLoading,
         e.preventDefault();
         if (canSend) onSend();
       }}
-      // Bottom padding clears the home indicator when the page runs edge to edge.
       className="flex-shrink-0 border-t border-card-theme-border bg-surface-elevated/50 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div className="flex items-end gap-2 rounded-xl border border-card-theme-border bg-foreground/5 py-1 pl-3 pr-1 transition-colors focus-within:border-terminal-green/40">
@@ -41,15 +39,13 @@ export default function AgentInput({ value, onChange, onSend, onStop, isLoading,
           $
         </span>
 
-        {/* The input stays usable while a reply streams in: disabling it would
-            close the keyboard on phones. Only sending is blocked until it ends. */}
+        {/* not disabled while a reply streams in: that would close the keyboard on phones */}
         <textarea
           ref={inputRef}
           rows={1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            // Enter sends; Shift+Enter adds a line. Not while an IME is composing.
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               if (canSend) onSend();
@@ -59,9 +55,7 @@ export default function AgentInput({ value, onChange, onSend, onStop, isLoading,
           aria-label="Ask Yuvraj's AI a question"
           enterKeyHint="send"
           maxLength={1000}
-          // 16px text on touch screens (any width, so a phone on its side
-          // too): iOS Safari zooms the whole page into any input with smaller
-          // text when it gets focus. 14px with a mouse or trackpad.
+          // 16px text on touch screens: iOS Safari zooms the page into any input with smaller text
           className="flex-1 min-w-0 resize-none bg-transparent py-1.5 text-base leading-6 [@media(pointer:fine)]:text-sm text-terminal-text placeholder:text-terminal-muted/60 outline-none scrollbar-hide"
           style={{ maxHeight: MAX_INPUT_HEIGHT }}
         />

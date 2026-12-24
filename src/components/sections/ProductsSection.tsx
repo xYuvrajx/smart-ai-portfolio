@@ -21,12 +21,11 @@ const statusLabels = {
 
 export default function ProductsSection() {
   return (
-    // md+: one row (2 cards visible on tablets, 3 on small laptops, 4 on wide
-    // screens); any extra cards are reachable by horizontal scroll.
+    // md+: one row, 2/3/4 cards visible at md/lg/xl, the rest by horizontal scroll
     <div className="h-full flex flex-col md:flex-row gap-2.5 overflow-y-auto md:overflow-y-hidden md:overflow-x-auto md:snap-x md:snap-mandatory products-scrollbar">
       {projects.map((project, index) => {
         const href = project.url || project.githubUrl || "#";
-        // Separate code link only when the card itself points somewhere else.
+        // separate code link only when the card points somewhere else
         const repoUrl = project.githubUrl && project.githubUrl !== href ? project.githubUrl : undefined;
 
         return (
@@ -43,7 +42,6 @@ export default function ProductsSection() {
               rel="noopener noreferrer"
               className="block h-full rounded-2xl border border-card-theme-border bg-products-bg overflow-hidden hover:border-terminal-green/30 transition-all duration-500 relative"
             >
-              {/* Full Image Background */}
               <div className="absolute inset-0 flex items-center justify-center p-3 pb-28">
                 {project.image ? (
                   <div className="absolute inset-0 overflow-hidden">
@@ -61,10 +59,8 @@ export default function ProductsSection() {
                 )}
               </div>
 
-              {/* Gradient Overlay for text readability */}
               <div className="absolute inset-0 bg-gradient-to-t from-products-overlay via-products-overlay/95 via-45% md:via-products-overlay/80 md:via-35% to-transparent" />
 
-              {/* Status badges - Top */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
                 <span
                   className={`px-2 py-0.5 text-[8px] lg:text-[9px] font-medium rounded-full border backdrop-blur-sm ${statusColors[project.status]}`}
@@ -78,7 +74,7 @@ export default function ProductsSection() {
                 )}
               </div>
 
-              {/* Arrow indicator - Top Right (left of the GitHub button when there is one) */}
+              {/* arrow sits left of the GitHub button when there is one */}
               <div
                 className={`absolute top-3 ${repoUrl ? "right-11" : "right-3"} w-7 h-7 rounded-lg bg-white/70 dark:bg-white/10 backdrop-blur-sm border border-black/10 dark:border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10`}
               >
@@ -88,7 +84,6 @@ export default function ProductsSection() {
                 />
               </div>
 
-              {/* Content Overlay - Bottom */}
               <div className="absolute inset-x-0 bottom-0 p-3 z-10">
                 <h3 className="text-sm lg:text-base font-bold text-foreground group-hover:text-terminal-green transition-colors mb-1">
                   {project.name}
@@ -122,7 +117,7 @@ export default function ProductsSection() {
               </div>
             </Link>
 
-            {/* Source code link (a sibling of the card link, never nested in it) */}
+            {/* sibling of the card link, never nested in it */}
             {repoUrl && (
               <a
                 href={repoUrl}

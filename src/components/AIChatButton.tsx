@@ -13,13 +13,13 @@ export default function AIChatButton() {
     <>
       <button
         type="button"
-        // The chat ignores clicks on this button when it checks for clicks outside itself.
+        // AgentChat's click-outside check skips this button
         data-chat-toggle
         onClick={() => setChatBoxOpen((open) => !open)}
         className={cn(
           "fixed bottom-6 right-4 z-50 group rounded-full",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terminal-green focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          // When the open chat fills the screen (phones) it has its own close button.
+          // on phones the open chat has its own close button
           chatBoxOpen && "hidden chat-panel:block"
         )}
         aria-label={chatBoxOpen ? "Close chat" : "Open chat"}
@@ -27,7 +27,6 @@ export default function AIChatButton() {
         aria-controls="ai-chat-panel"
       >
         <div className="relative">
-          {/* Glow effect */}
           <div
             className={cn(
               "absolute inset-0 rounded-full blur-xl transition-all duration-300",
@@ -37,7 +36,6 @@ export default function AIChatButton() {
             )}
           />
 
-          {/* Button */}
           <div
             className={cn(
               "relative flex items-center justify-center w-14 h-14 rounded-full",
@@ -54,7 +52,6 @@ export default function AIChatButton() {
             )}
           </div>
 
-          {/* Ping indicator when closed */}
           {!chatBoxOpen && (
             <span className="absolute top-0 right-0 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terminal-cyan opacity-75" />
